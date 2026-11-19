@@ -425,6 +425,7 @@ preference is minimum airflow.
 - **The row 9 rebuild worked**: it fired at 35.5 s with no early trigger, though
   10.5 s after the bed's TP (the logs predicted 6-9.5). The step was 15.8 against 24.8.
 - **Weight loss differs by 1.07 %** at matched DROP and development, almost twice
-  S1's 0.59 % scatter, and it is the hotter-finishing 67 that lost less. Nothing in
-  this record explains it; check the weights.
+  S1's 0.59 % scatter, and it is the hotter-finishing 67 that lost less. The
+  operator thinks a batch may have been misweighed, so **66's and 67's weight
+  losses are not usable as evidence** of roast level.
 - **`T_FC` for `C1069` on this probe: 201.9 and 202.2**, against the Behmor-era 201.0.
