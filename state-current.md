@@ -551,6 +551,25 @@ state-plan.md § TEST PLAN § B1.
 | 6 | ON | CHARGE | 00:15 | | > | 0 | Event Button | 25 = `PID on` |
 | **7** | ON — **off for the next roast** | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
 | **8** | **off** (ON in `floor100.aset`) | CHARGE | **01:45** | | > | 0 | Event Button | **27 = `LA 12`** |
+| **9** | **ON** | **TP** | **00:01** | | > | 0 | Event Button | **21 = `LA 6`** |
+
+**Row 9 moves the lookahead switch to the turning point; row 4 stays as the
+backstop** (a second `pidLookahead(6)` changes nothing). Simulated on roast 65
+(plant fitted to that roast, 28-200 s, tau 86 s, theta 6 s; the simulated BT
+matches the measured BT to rms 0.84): switching at TP instead of 46 s
+takes `e60` from −9.5 to −6.0 and the
+RoR excursion over the curve from +21 to +10.5 degC/min, with the same +0.5
+worst overshoot. At TP the curve is nearly flat, so 6 s of lookahead adds only
+2-3 degC of target there, and the curve's own rising RoR ramps it in.
+Staircases after 45 s (2/4/6 at 10 or 15 s spacing) are
+*worse* than the single step: an 86 s lag sees a 10 s stair as one step. 30, 34
+and 38 s all score alike, so detection jitter does not matter; 8 s overshoots
+(+1.75). It cannot reopen the dip preload: roast 65's SV left the floor at
+19.5 s, 12 s before TP. Artisan (4.2.0 = 5.0.0 here) detects TP once the BT from
+four samples back is no higher than any of the four after it, at least 20 s
+after CHARGE, back-dates it to the minimum, and places it at 2:00 if never
+detected — hence the backstop. **Offset 1 s, not 0**: a time-only alarm only
+becomes ready inside `if alarmoffset > 0`, so offset 0 would never fire.
 
 (Button numbers in `alarmstrings` are 1-based into `extraeventslabels`, which is
 0-based: `alarmstrings` `21` is `extraeventslabels[20]` = `LA 6`.)
