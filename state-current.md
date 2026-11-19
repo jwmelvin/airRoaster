@@ -10,6 +10,7 @@
 >   [residual](state-history-residual.md) (57-59).
 > - [state-archive.md](state-archive.md) — completed firmware work and the
 >   F-numbered review findings.
+> - **Next: roasts 68-69**, two 340 g batches of `C1051`, fan 60 at 10 s against 63 held to 2:00 (§ NEXT below).
 > - **Roasts 66-67** (two 376 g batches of `C1069`, lookahead at TP against at 45 s) ran and do not score the switch: their dips differed before either switch acted. See § Roasts 66-67 below.
 > - [roast-space.md](roast-space.md) — a second effort, started 2026-11-15:
 >   which curve to roast, in phase coordinates anchored on first crack. **Its
@@ -24,6 +25,51 @@
 > record of what happened rather than a statement of what is true now, move it
 > to the history file for that effort. A "superseded" note is a signal the
 > content belongs elsewhere, not a way to keep it here.
+
+## NEXT — roasts 68 and 69: two 340 g batches of `C1051`, fan 60 at 10 s against fan 63 held to 2:00
+
+Roast 67's oversight says airflow through the dip is the biggest first-minute
+lever, with the heat-transfer rate going as `fan − 40`. This pair tests that on
+purpose, with the lookahead switch identical in both (row 9, ΔBT > 5 after
+`PID on`).
+
+```
+make_background.py --mass 340 --greens-temp -18 --fcs 380:200.5 --ror-at-fcs 10.0 \
+    --development 100 --moisture-greens 11.1 --out artisan/profile_340g_m18C_C1051_v12.alog
+```
+
+TP 55.8 @ 29 s, RoR peak 46.6 @ 53 s, DRY END 149.6 @ 3:12, FCs 200.5 @ 6:20,
+slope 10.0, curve to 8:00. All constraints at 0.00, and the RoR is monotone.
+
+- **200.5** is the Behmor-era crack of `C1051` (404.4-405.7 °F, i.e. 206.9-207.6 °C,
+  n = 7) less the Behmor's offset. On the same lots the Behmor probe reads above
+  this one by 7.3 (`C1043`: 205 against 197.7) and about 6.3 (`C1069`: 207-209
+  against 202). Provisional.
+- **11.1 %** is the moisture typed into those Behmor logs.
+
+**Arms**, both on the preheat `.aset` (rows 7, 9 and 10 ON as committed):
+
+| | fan | change between batches |
+|---|---|---|
+| **A, first** | CHARGE button (64), **row 10: `Fan 60` at CHARGE+10 s**, row 7 at 2:00 is a no-op | — |
+| **B, second** | 64 at CHARGE, **set 63 by hand** as on 67, held until **row 7: `Fan 60` at 2:00** | **untick row 10** |
+
+A goes first because it also answers whether 340 g of `C1051` circulates at 60
+from 10 s. If it does not, raise the fan, and note that the pair now tests less.
+
+**Prediction, from roasts 66-67** (B − A; 67 held 63 only to 56 s):
+
+| | expect B − A | would mean it is wrong |
+|---|---|---|
+| TP | +3 to +6 degC, 3-8 s earlier | under +1.5: the fan does not reach the dip |
+| `e30` / `e60` | +3 to +6 / +4 to +8 | `e60` under +2 |
+| `k` ratio, 30-110 s (63 against 60) | 1.10-1.20 | under 1.05 or over 1.25 |
+| `k` ratio, 140-330 s (both 60) | 1.00 ± 0.03 | outside: something else differs |
+| B, 120-240 s | the 2:00 step takes 1-2 degC, restored by 4:00 | over 3, or not back by 4:00 |
+| `e` from 240 s | within 0.5 | over 1 |
+
+Weigh both batches before and after on the same scale (roasts 66-67's
+weight losses were lost to a misweigh).
 
 ## Roasts 66-67: the lookahead pair ran, and does not score the switch
 
@@ -567,6 +613,7 @@ state-plan.md § TEST PLAN § B1.
 | **7** | ON — **off for the next roast** | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
 | **8** | **off** (ON in `floor100.aset`) | CHARGE | **01:45** | | > | 0 | Event Button | **27 = `LA 12`** |
 | **9** | ON, **If Alarm 6** | CHARGE | 00:00 | **ΔBT** | > | **5** | Event Button | **21 = `LA 6`** |
+| **10** | **ON for A, off for B** | CHARGE | **00:10** | | > | 0 | Event Button | **26 = `Fan 60`** |
 
 **Row 9 moves the lookahead switch to the turning point, as the first ΔBT
 above +5 degC/min after `PID on`; row 4 stays as the backstop** (a second
