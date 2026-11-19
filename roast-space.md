@@ -363,3 +363,59 @@ dip input that puts the curve's TP within 2.5 degC of the bed's:**
 
 **Still watching, unchanged:** the dip at 462 g of `C1055` (two roasts, needs a
 nominal near −18 to −22), the late gain on `C1055`, the slope through crack.
+
+### Roasts 66 and 67 (2026-11-18) — 376 g `C1069` ×2: the lookahead at 45 s against at TP, unscored
+
+Both on `profile_376g_m18C_C1069_v11.alog` (roast 65's spec at 376 g, FCs 201.0
+@ 6:20). 66 was meant to switch at TP; Artisan never marks a TP below 50 degC
+(state-current.md, alarm table row 9), so its 45 s backstop switched it. That
+made 66 the 45 s arm and 67, on the rebuilt ΔBT row, the TP arm.
+
+```
+                       66 (45 s)                67 (TP arm)
+charge                 BT 132.3, inlet 140.5     BT 129.7, inlet 138.2
+fan                    63@1 61@6 60@11 60@120    63@1 .. 63@56 62 61 60@59 59@338
+TP                     49.4 @ 31 s               53.9 @ 25 s        (curve 53.1 @ 29)
+lookahead switch       SV +24.8 @ 46.6 s         SV +15.8 @ 35.5 s  (TP + 10.5 s)
+e 30/45/60/90/120      −3.6/−6.6/−6.3/−1.0/+0.1  +1.2/+0.9/+1.3/+0.9/−0.9
+RoR (5 s) peak         62.7 @ 66 s               56.4 @ 62 s
+RoR over curve, max    +16.4                     +9.0
+worst e 60-120 s       +0.3 @ 114 s              +2.0 @ 71 s
+e 180/240/300/360      −2.2/−0.7/+0.0/+0.9       −2.3/−0.9/−0.2/+0.9
+FCs                    201.9 @ 377 s, slope 11.2 202.2 @ 382 s, slope 9.8
+development            109 s, +12.9              110 s, +13.0
+DROP                   214.8 @ 486 s             215.2 @ 492 s
+weight loss            15.96 %                   14.89 %
+```
+
+**The pair does not score the switch: the two beds were already 4.8 degC apart at
+30 s**, before either switch could reach BT (35.5 s at the earliest, plus about 6 s
+of plant delay). 67 turned 4.5 degC higher and 6 s earlier, from a charge 2.6 degC
+*colder*. So the charge state is not the cause. What changed is the first
+minute's fan (63 held to 56 s, against 60 by 11 s: about +15 % of flow), or the
+beans' own temperature if batch 2 sat out of the freezer longer.
+
+**Against the prediction written before the pair:**
+
+| | predicted A / B | got 67 / 66 | |
+|---|---|---|---|
+| RoR peak | 57 / 69 | 56 / 63 | right direction; B − A 6.3 against 12 |
+| RoR over curve | +11 / +22 | +9 / +16 | right direction |
+| worst `e`, 60-120 s | −0.1 / +1.7 | **+2.0 / +0.3** | **wrong**; but 67 was +1.2 ahead before its switch |
+| `e60` | −4.4 / −5.0 | +1.3 / −6.3 | the dip difference, not the switch |
+| `e` from 180 s | equal | within 0.1 | held |
+
+- **The RoR hump follows the deficit.** 66 had to make up 7 degC and peaked 16 over
+  the curve; 67 had none to make up and peaked 9 over. That is the reading from
+  roast 65, and this pair cannot separate it from the switch.
+- **67's overshoot is mostly inherited**: +1.2 at 30 s, +2.0 at 71 s. Its fan came
+  down 63 → 60 over 56-59 s, and `e` then fell from +1.9 at 75 s to −0.9 at 120 s.
+- **By 3 minutes the two are the same roast**: `e` within 0.1 from 180 s, FCs within
+  5 s and 0.3 degC, DROP within 6 s and 0.4 degC. Whatever the first minute does,
+  the loop has it gone before drying ends.
+- **The row 9 rebuild worked**: it fired at 35.5 s with no early trigger, though
+  10.5 s after the bed's TP (the logs predicted 6-9.5). The step was 15.8 against 24.8.
+- **Weight loss differs by 1.07 %** at matched DROP and development, almost twice
+  S1's 0.59 % scatter, and it is the hotter-finishing 67 that lost less. Nothing in
+  this record explains it; check the weights.
+- **`T_FC` for `C1069` on this probe: 201.9 and 202.2**, against the Behmor-era 201.0.
