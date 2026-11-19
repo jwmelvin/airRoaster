@@ -610,7 +610,7 @@ state-plan.md § TEST PLAN § B1.
 | 4 | ON | CHARGE | 00:45 | | > | 0 | Event Button | 21 = `LA 6` |
 | 5 | ON | ON | 16:00 | BT | < | 131 | Event Button | 23 = `ARM bak` |
 | 6 | ON | CHARGE | 00:15 | | > | 0 | Event Button | 25 = `PID on` |
-| **7** | ON — **off for the next roast** | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
+| **7** | **ON** (ends arm B's fan hold) | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
 | **8** | **off** (ON in `floor100.aset`) | CHARGE | **01:45** | | > | 0 | Event Button | **27 = `LA 12`** |
 | **9** | ON, **If Alarm 6** | CHARGE | 00:00 | **ΔBT** | > | **5** | Event Button | **21 = `LA 6`** |
 | **10** | **ON for A, off for B** | CHARGE | **00:10** | | > | 0 | Event Button | **26 = `Fan 60`** |
