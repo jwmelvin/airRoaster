@@ -10,7 +10,7 @@
 >   [residual](state-history-residual.md) (57-59).
 > - [state-archive.md](state-archive.md) — completed firmware work and the
 >   F-numbered review findings.
-> - **Next: roasts 68-69**, two 340 g batches of `C1051`, fan 60 at 10 s against 63 held to 2:00 (§ NEXT below).
+> - **Roasts 68-69** (`C1051`, fan pair): 69 skipped the CHARGE gate, so only the heat-transfer ratio scores (+4 to +7 % for fan 63 against 60). **Next target: the −2.2 degC at 3:00 that roasts 66-69 all share** (§ Roasts 68-69 below).
 > - **Roasts 66-67** (two 376 g batches of `C1069`, lookahead at TP against at 45 s) ran and do not score the switch: their dips differed before either switch acted. See § Roasts 66-67 below.
 > - [roast-space.md](roast-space.md) — a second effort, started 2026-11-15:
 >   which curve to roast, in phase coordinates anchored on first crack. **Its
@@ -26,50 +26,20 @@
 > to the history file for that effort. A "superseded" note is a signal the
 > content belongs elsewhere, not a way to keep it here.
 
-## NEXT — roasts 68 and 69: two 340 g batches of `C1051`, fan 60 at 10 s against fan 63 held to 2:00
+## Roasts 68-69: the fan pair, and the residual every roast shares
 
-Roast 67's oversight says airflow through the dip is the biggest first-minute
-lever, with the heat-transfer rate going as `fan − 40`. This pair tests that on
-purpose, with the lookahead switch identical in both (row 9, ΔBT > 5 after
-`PID on`).
+Two 340 g batches of `C1051`, fan 60 at 10 s (68) against 63 held to 2:00 (69).
+**69 skipped the CHARGE button's PID OFF**, and the loop's dip kick (inlet 218 by
+15 s) swamped the fan in the first minute, so TP and `e60` score nothing. Referred
+to the measured inlet, the clean 60-118 s window gives **+4 to +7 % heat-transfer
+rate for +15 % of flow** (`kf ≈ 0.02`). That is a third of 66-67's claim, whose
+30-60 s window turns out to move ±0.12 with the assumed delay. The fan matters,
+weakly.
 
-```
-make_background.py --mass 340 --greens-temp -18 --fcs 380:200.5 --ror-at-fcs 10.0 \
-    --development 100 --moisture-greens 11.1 --out artisan/profile_340g_m18C_C1051_v12.alog
-```
-
-TP 55.8 @ 29 s, RoR peak 46.6 @ 53 s, DRY END 149.6 @ 3:12, FCs 200.5 @ 6:20,
-slope 10.0, curve to 8:00. All constraints at 0.00, and the RoR is monotone.
-
-- **200.5** is the Behmor-era crack of `C1051` (404.4-405.7 °F, i.e. 206.9-207.6 °C,
-  n = 7) less the Behmor's offset. On the same lots the Behmor probe reads above
-  this one by 7.3 (`C1043`: 205 against 197.7) and about 6.3 (`C1069`: 207-209
-  against 202). Provisional.
-- **11.1 %** is the moisture typed into those Behmor logs.
-
-**Arms**, both on the preheat `.aset` (rows 7, 9 and 10 ON as committed):
-
-| | fan | change between batches |
-|---|---|---|
-| **A, first** | CHARGE button (64), **row 10: `Fan 60` at CHARGE+10 s**, row 7 at 2:00 is a no-op | — |
-| **B, second** | 64 at CHARGE, **set 63 by hand** as on 67, held until **row 7: `Fan 60` at 2:00** | **untick row 10** |
-
-A goes first because it also answers whether 340 g of `C1051` circulates at 60
-from 10 s. If it does not, raise the fan, and note that the pair now tests less.
-
-**Prediction, from roasts 66-67** (B − A; 67 held 63 only to 56 s):
-
-| | expect B − A | would mean it is wrong |
-|---|---|---|
-| TP | +3 to +6 degC, 3-8 s earlier | under +1.5: the fan does not reach the dip |
-| `e30` / `e60` | +3 to +6 / +4 to +8 | `e60` under +2 |
-| `k` ratio, 30-110 s (63 against 60) | 1.10-1.20 | under 1.05 or over 1.25 |
-| `k` ratio, 140-330 s (both 60) | 1.00 ± 0.03 | outside: something else differs |
-| B, 120-240 s | the 2:00 step takes 1-2 degC, restored by 4:00 | over 3, or not back by 4:00 |
-| `e` from 240 s | within 0.5 | over 1 |
-
-Weigh both batches before and after on the same scale (roasts 66-67's
-weight losses were lost to a misweigh).
+**The next target is the −2.2 degC at 3:00.** `e180` = −2.22, −2.32, −2.22, −2.22
+on roasts 66-69, across two lots, two masses and every first minute tried. From
+2:30 the bed is the same every time; the background is 2.2 degC ahead of it in
+drying. Full record: roast-space.md § Roasts 68 and 69.
 
 ## Roasts 66-67: the lookahead pair ran, and does not score the switch
 
@@ -77,10 +47,9 @@ Two 376 g batches of `C1069`, at 45 s (66) and at TP (67). The beds were 4.8 deg
 apart at 30 s, before either switch could act, **because 67's fan was left at
 63 until 56 s by oversight** (66's was 60 by 11 s; both batches straight from the
 freezer). That fan alone lifted TP 4.5 degC and moved `e60` from −6.3 to +1.3, a
-bigger first-minute lever than the lookahead switch. **The effective heat-transfer
-rate moves with `fan − 40`**: +15 % at 63 against 60, −6 % at 59, and agreement
-to 2 % wherever the fans match. That is `kf ≈ 0.05`, which roast 48's card
-retracted in favour of 0. One pair. The late roast was
+bigger first-minute lever than the lookahead switch. (Its heat-transfer ratio
+of 1.15 at fan 63 came from a 30-56 s window, which roasts 68-69 show is not
+robust; the clean estimate is +4 to +7 %.) The late roast was
 identical (`e` within 0.1 from 180 s, FCs within 5 s). Full record:
 roast-space.md § Roasts 66 and 67. **The row 9 ΔBT trigger works** (fired at
 35.5 s, no early trigger) and stays in the preheat file.

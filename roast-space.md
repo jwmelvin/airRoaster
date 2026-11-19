@@ -446,10 +446,72 @@ preference is minimum airflow.
   roast 48's `1 + kf (fan − 60)`, the value that card retracted (forcing 0.049 cost
   it 1.67× the residual) in favour of 0. One pair; the windows are short and the
   loss term is ignored. But it is the first measurement taken inside the dip, and
-  it explains the TP: a faster bed warms sooner from cold.
+  it explains the TP: a faster bed warms sooner from cold. **Superseded by roasts
+  68-69:** the 30-56 s window moves with the assumed delay, and the clean window
+  says +4 to +7 %, `kf ≈ 0.02`.
 - **The fan steps were disturbances, of the size on record.** After 67's 63 → 60
   at 56-59 s, `e` fell from +1.9 (75 s) to −0.9 (120 s) while the loop raised SV
   159 → 182. Over the same window 66's SV held near 180. Part of that fall is 67
   shedding its lead; the step itself matches roast 62's 1.4-1.7 degC for 64 → 60.
   Gone by 180 s. The 60 → 59 at 338 s took about 0.4 degC off the late gain
   (`e` 338 → 400 s: 67 +0.6 → +0.8, 66 +0.5 → +1.2).
+
+### Roasts 68 and 69 (2026-11-19) — 340 g `C1051` ×2: fan 60 at 10 s against 63 to 2:00; the dip is unscored, the fan effect is a third of 67's
+
+Both on `profile_340g_m18C_C1051_v12.alog`, with the same lookahead row.
+
+```
+                       68 (A: fan 60 @ 10 s)     69 (B: fan 63 to 2:00)
+charge                 BT 132.9, inlet 140.0      BT 129.9, inlet 145.5
+CHARGE button          pressed (Fan FULL @ −6.5 s, PID OFF)    NOT pressed: no PID OFF
+SV 0-15 s              140 held (gate)            100 → 230 @ 6 s → 218 @ 15 s
+TP                     55.8 @ 34 s (curve 55.8)   63.9 @ 22 s
+lookahead switch       +22.8 @ 42.1 s (TP + 8)    +8.7 @ 32.0 s (TP + 10)
+e 30/45/60/90/120      +0.4/−4.4/−4.3/−0.1/+0.1   +10.2/+13.3/+13.5/+7.1/+1.3
+entry slope 85-115     +1.5 (scored)              −13.1
+e 150/165/180/240/300  −1.7/−2.2/−2.2/−0.6/0.0    −1.7/−2.3/−2.2/−0.6/+0.1
+FCs                    201.1 @ 377 s, slope 9.4   200.5 @ 374 s, slope 10.6
+development, DROP      108 s +13.9, 215.0 @ 485   92.5 s +12.3, 212.8 @ 466 (dropped 15 s early)
+weight                 340 → 284.0 g, 16.47 %     340 → 288.6 g, 15.12 %
+```
+
+**69 is not the fan arm it was meant to be.** The CHARGE button was not used, so
+the loop stayed on through the dip, and the frozen-target kick (roast 52) drove
+the inlet to 218 by 15 s against 68's held 140. The preheat had not settled
+either (BT 116 at −60 s, inlet 145.5 at charge). Its TP (+8.1) and `e60` (+17.8)
+are the kick's, far beyond the fan's prediction (+3 to +6, +4 to +8), and they
+score nothing about the fan.
+
+**The heat-transfer ratio still measures the fan**, because it is referred to
+the measured inlet. The windows read differently:
+
+```
+69/68 rate   30-60 s   45-118 s   60-118 s   140-330 s (both 60)
+theta 4 s     1.40      1.11       1.04       0.99
+theta 6 s     1.28      1.09       1.06       0.99
+theta 8 s     1.16      1.07       1.07       0.99
+```
+
+The 30-60 s window moves by 0.24 with the assumed delay, because of the
+transients in it. That is the window roasts 66-67's 1.15 came from, so 1.15 was
+not robust. **The window clear of the dip says +4 to +7 % for +15 % of flow**
+(fan 63 against 60), i.e. `kf ≈ 0.015-0.025`, a third of the 0.05 claimed from
+66-67. With the fans equal, the two agree to 1 %. Prediction scored: `k` ratio
+1.10-1.20 expected; 1.04-1.07 in the clean window. **Wrong by its own test** (under
+1.05 at one delay, barely above at the others). The fan matters, weakly.
+
+- **From 150 s the two roasts are the same within 0.1 degC**, despite an 18 degC
+  difference at 60 s, a loop kick, and a fan step at 2:00 that is invisible
+  under it. This is the fourth roast to say that the first two minutes do not
+  reach drying.
+- **The −2.2 at 180 s is the curve, not the roast.** `e180` on 66, 67, 68, 69:
+  −2.22, −2.32, −2.22, −2.22. That covers two lots, two masses, fan 60 and 63
+  through the dip, a 7 degC early deficit and a 13 degC early lead. The loop
+  delivers the same bed every time from 2:30, and the background asks for
+  2.2 degC more than that bed does at 3:00. It is in the drying segment (the
+  drying term, or the ramp shape over 120-240 s), and it is the residual this
+  branch's latent-heat term was meant to remove.
+- **`T_FC` for `C1051` on this probe: 201.1 and 200.5**, against the 200.5
+  carried over from the Behmor through the measured probe offset.
+- **The kick is still there whenever the gate is skipped.** It costs nothing
+  after 2:30, but it ruins the first minute's evidence.
