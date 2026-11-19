@@ -51,9 +51,11 @@ the RoR is monotone on both sides of the peak.
 - **The fan floor is unknown for this lot** (circulation thresholds are per lot).
   Find it on the first charge, and give the second batch the same schedule.
 
-**Arms.** A: the preheat `.aset` as committed (row 9 `LA 6` from TP, row 4 as
-backstop). B: the same file with **row 9 unticked**, i.e. roast 65's 45 s step.
-Order is the operator's call; preheat both the same way.
+**Arms.** B ran first, by accident: roast 66 was meant to switch at TP, but
+Artisan never marked its sub-50 degC TP (alarm table, row 9), so the 45 s row
+switched it, as on roast 65. **Roast 67 is A**: row 9 rebuilt as the first ΔBT
+above +5 after `PID on`, row 4 still the backstop. Same preheat and same fan
+schedule as 66.
 
 **Prediction, written before either is run.** Closed-loop sim of
 `profile_376g_m18C_C1069_v11` with a plant fitted to roast 62 (400 g, 28-200 s:
@@ -598,10 +600,27 @@ state-plan.md § TEST PLAN § B1.
 | 6 | ON | CHARGE | 00:15 | | > | 0 | Event Button | 25 = `PID on` |
 | **7** | ON — **off for the next roast** | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
 | **8** | **off** (ON in `floor100.aset`) | CHARGE | **01:45** | | > | 0 | Event Button | **27 = `LA 12`** |
-| **9** | **ON** | **TP** | **00:01** | | > | 0 | Event Button | **21 = `LA 6`** |
+| **9** | ON, **If Alarm 6** | CHARGE | 00:00 | **ΔBT** | > | **5** | Event Button | **21 = `LA 6`** |
 
-**Row 9 moves the lookahead switch to the turning point; row 4 stays as the
-backstop** (a second `pidLookahead(6)` changes nothing). Simulated on roast 65
+**Row 9 moves the lookahead switch to the turning point, as the first ΔBT
+above +5 degC/min after `PID on`; row 4 stays as the backstop** (a second
+`pidLookahead(6)` changes nothing).
+
+**It is not "From TP", because Artisan never marks a TP below 50 degC.** The
+auto-mark keeps a detected TP only if `50 < BT[tp] < 150` ("only mark TP if not
+an error value", canvas.py v5.0.0 ~4915). The manual-mode path that skips the
+check runs only with no device. Frozen beans turn below 50 (roast 64 at 47.5,
+roast 65 at 45.6), so a From-TP alarm waits for the 2:00 fallback. Roast 66 did
+exactly this, so its 45 s row is what switched it.
+
+How the replacement is built: alarm criteria are **OR** ("ready to be fired by
+either criteria, time or temp"), so the time column must be 0 or it fires on
+time alone. `alarmguard` (the dialog's "If Alarm", stored 0-based, so `5` =
+row 6 `PID on` at 15 s) keeps the dip's wild ΔBT out. Emulating Artisan's ΔBT
+(10 s delta span, curvefilter 3) on roasts 56 and 60-65: no crossing between
+15 s and TP on any of them, and +5 is reached 6-9.5 s after the bed's TP
+(31.5-40 s). The simulations below put 33-38 s within about 1 degC of
+switching exactly at TP. Simulated on roast 65
 (plant fitted to that roast, 28-200 s, tau 86 s, theta 6 s; the simulated BT
 matches the measured BT to rms 0.84): switching at TP instead of 46 s
 takes `e60` from −9.5 to −6.0 and the
