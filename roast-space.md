@@ -391,9 +391,18 @@ weight loss            15.96 %                   14.89 %
 **The pair does not score the switch: the two beds were already 4.8 degC apart at
 30 s**, before either switch could reach BT (35.5 s at the earliest, plus about 6 s
 of plant delay). 67 turned 4.5 degC higher and 6 s earlier, from a charge 2.6 degC
-*colder*. So the charge state is not the cause. What changed is the first
-minute's fan (63 held to 56 s, against 60 by 11 s: about +15 % of flow), or the
-beans' own temperature if batch 2 sat out of the freezer longer.
+*colder*. So the charge state is not the cause, and neither were the beans:
+both batches came straight from the freezer when needed (operator). **What
+changed is the first minute's fan**: 67's was left at 63 until 56 s by
+oversight, against 60 by 11 s on 66, about +15 % of flow (`mdot ∝ fan − 40`).
+
+**That is an accidental fan experiment, and it is the larger lever.** Holding
+63 through the dip lifted TP by 4.5 degC, brought it 6 s earlier, and turned an
+`e60` of −6.3 into +1.3. The simulated lookahead difference at this mass is 0.6.
+It also argues against roast 48's `kf = 0` (no fan term over 60-70) *inside
+the dip*, where the beans are cold and the inlet is held. That card was fitted
+45-750 s, with the dip excluded. One pair, one lot; the operator's standing
+preference is minimum airflow.
 
 **Against the prediction written before the pair:**
 
