@@ -31,8 +31,10 @@ Two 376 g batches of `C1069`, at 45 s (66) and at TP (67). The beds were 4.8 deg
 apart at 30 s, before either switch could act, **because 67's fan was left at
 63 until 56 s by oversight** (66's was 60 by 11 s; both batches straight from the
 freezer). That fan alone lifted TP 4.5 degC and moved `e60` from −6.3 to +1.3, a
-bigger first-minute lever than the lookahead switch, and it goes against `kf = 0`
-inside the dip. The late roast was
+bigger first-minute lever than the lookahead switch. **The effective heat-transfer
+rate moves with `fan − 40`**: +15 % at 63 against 60, −6 % at 59, and agreement
+to 2 % wherever the fans match. That is `kf ≈ 0.05`, which roast 48's card
+retracted in favour of 0. One pair. The late roast was
 identical (`e` within 0.1 from 180 s, FCs within 5 s). Full record:
 roast-space.md § Roasts 66 and 67. **The row 9 ΔBT trigger works** (fired at
 35.5 s, no early trigger) and stays in the preheat file.

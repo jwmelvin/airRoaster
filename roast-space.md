@@ -429,3 +429,27 @@ preference is minimum airflow.
   operator thinks a batch may have been misweighed, so **66's and 67's weight
   losses are not usable as evidence** of roast level.
 - **`T_FC` for `C1069` on this probe: 201.9 and 202.2**, against the Behmor-era 201.0.
+- **The heat-transfer rate follows the airflow.** Effective `k = ΔBT / ∫(Inlet(t − 6) − BT) dt`
+  (losses ignored, the same on both), per window:
+
+  ```
+  window      fan 66 / 67     k 66     k 67    67/66
+  30-56 s     60 / 63        0.0067   0.0077   1.15
+  70-110 s    60 / 60        0.0093   0.0094   1.01
+  110-170 s   60 / 60        0.0075   0.0075   0.99
+  170-330 s   60 / 60        0.0057   0.0057   1.02
+  345-375 s   60 / 59        0.0055   0.0052   0.94
+  ```
+
+  Where the fans match, `k` agrees to 2 %. Where they differ, it moves with
+  `fan − 40` (+15 % of flow gives +15 %, −5 % gives −6 %). That is `kf ≈ 0.05` in
+  roast 48's `1 + kf (fan − 60)`, the value that card retracted (forcing 0.049 cost
+  it 1.67× the residual) in favour of 0. One pair; the windows are short and the
+  loss term is ignored. But it is the first measurement taken inside the dip, and
+  it explains the TP: a faster bed warms sooner from cold.
+- **The fan steps were disturbances, of the size on record.** After 67's 63 → 60
+  at 56-59 s, `e` fell from +1.9 (75 s) to −0.9 (120 s) while the loop raised SV
+  159 → 182. Over the same window 66's SV held near 180. Part of that fall is 67
+  shedding its lead; the step itself matches roast 62's 1.4-1.7 degC for 64 → 60.
+  Gone by 180 s. The 60 → 59 at 338 s took about 0.4 degC off the late gain
+  (`e` 338 → 400 s: 67 +0.6 → +0.8, 66 +0.5 → +1.2).
