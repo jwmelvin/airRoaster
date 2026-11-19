@@ -26,6 +26,39 @@
 > to the history file for that effort. A "superseded" note is a signal the
 > content belongs elsewhere, not a way to keep it here.
 
+## How to roast (from roast 70): preheat, dump the beans, nothing else
+
+Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
+
+1. **ON, PID on, fan at `Fan FULL` (64).** Preheat under PID control until BT has sat at
+   the background's charge temperature (about 130) for **2 minutes**.
+2. **Dump the beans.** No button and no alarm to tick.
+
+Everything else is in the file and fires from the CHARGE mark that autoCHARGE
+makes (`autoCharge=true`; `markCharge` runs the CHARGE action whether the mark
+is automatic or pressed, canvas.py v5.0.0 ~14311):
+
+| when | what | how |
+|---|---|---|
+| CHARGE mark (about 2 s after the drop) | fan 64, **PID OFF**, **inlet 140** | CHARGE action = Multiple Event `4,19,28` (button 28 `INLET 140` is new) |
+| CHARGE + 10 s | fan 60 | row 10 |
+| CHARGE + 15 s | PID on | row 6 |
+| first ΔBT > +5 after PID on | lookahead 6 | row 9; row 4 at 45 s is the backstop |
+| CHARGE + 2:00 | fan 60 (a no-op) | row 7 |
+
+**Why this exists: roast 69.** Its loop stayed on through the dip, the target
+fell under BT at the CHARGE mark (2.5 s), and the back-calculated integral
+kicked the inlet setpoint to 240 at 3.5 s. That cost 18 degC at 60 s. PID OFF
+from the mark lands before 3.5 s. The explicit `INLET 140` covers the case
+where it lands one sample late, after the floor sample, and it gives every
+roast the held-140 inlet the dip model assumes. Roast 68, whose PID was off
+with 140 held from 0 to 15 s, is what a roast under this procedure looks like.
+**Not yet run.** On roast 70, check that SV is flat at 140 from the mark to
+15.5 s. Pressing the old CHARGE button as well is harmless.
+
+**No more per-batch toggles.** Paired experiments that need a config change
+between batches are off the table. One standard schedule, every roast.
+
 ## Roasts 68-69: the fan pair, and the residual every roast shares
 
 Two 340 g batches of `C1051`, fan 60 at 10 s (68) against 63 held to 2:00 (69).
