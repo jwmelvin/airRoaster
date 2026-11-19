@@ -10,6 +10,7 @@
 >   [residual](state-history-residual.md) (57-59).
 > - [state-archive.md](state-archive.md) — completed firmware work and the
 >   F-numbered review findings.
+> - **Next: roasts 66-67**, two 376 g batches of `C1069`, lookahead at TP against at 45 s (§ NEXT below).
 > - [roast-space.md](roast-space.md) — a second effort, started 2026-11-15:
 >   which curve to roast, in phase coordinates anchored on first crack. **Its
 >   experiment S1 is run** (roasts 64 and 65, `C1055`): 12.34 % against 14.20 %
@@ -23,6 +24,52 @@
 > record of what happened rather than a statement of what is true now, move it
 > to the history file for that effort. A "superseded" note is a signal the
 > content belongs elsewhere, not a way to keep it here.
+
+## NEXT — roasts 66 and 67: two 376 g batches of `C1069`, lookahead at TP against at 45 s
+
+The 753 g of `C1069` (Panama Elida Estate Natural) left is run as two batches
+on one background, with the lookahead switch as the only intended difference.
+This is a test of the step at 45 s, which the operator suspected was disturbing
+the bed; see the alarm table's row 9 below.
+
+```
+make_background.py --mass 376 --greens-temp -18 --fcs 380:201.0 --ror-at-fcs 10.0 \
+    --development 100 --moisture-greens 11.0 --out artisan/profile_376g_m18C_C1069_v11.alog
+```
+
+Roast 65's spec at 376 g: TP 53.1 @ 29 s, RoR peak 48.2 @ 53 s (the default
+below 400 g, so the ramp revision is **not** exercised), DRY END 149.6 @ 3:12,
+FCs 201.0 @ 6:20 with slope 10.0, curve to 8:00. All four constraints at 0.00, and
+the RoR is monotone on both sides of the peak.
+
+- **201.0** is `beans.py`'s mean for `C1069`, from two Behmor-era roasts
+  (200.3, 201.6). There is no cascade roast of this lot yet, so it is provisional.
+- **−18** puts the model TP at 53.1, against beds of 52.8 and 53.8 on the
+  400 g roasts 60 and 62 (both authored at −5, whose model turned 6 degC higher).
+  Roast 56's bed turned at 61.1, so the spread between lots is about 8 degC.
+- **Moisture 11.0** is a default, not a measurement.
+- **The fan floor is unknown for this lot** (circulation thresholds are per lot).
+  Find it on the first charge, and give the second batch the same schedule.
+
+**Arms.** A: the preheat `.aset` as committed (row 9 `LA 6` from TP, row 4 as
+backstop). B: the same file with **row 9 unticked**, i.e. roast 65's 45 s step.
+Order is the operator's call; preheat both the same way.
+
+**Prediction, written before either is run.** Closed-loop sim of
+`profile_376g_m18C_C1069_v11` with a plant fitted to roast 62 (400 g, 28-200 s:
+a 0.0147, tau 68 s, theta 6.5 s; the simulated BT matches the measured BT to rms 1.05) and roast 62's state at 28 s:
+
+| | A: from TP | B: at 45 s | B − A is real if |
+|---|---|---|---|
+| `e60` | −4.4 | −5.0 | — too small to score |
+| worst `e`, 60-120 s | **−0.1** | **+1.7** at ~90 s | B overshoots by more than 1 |
+| RoR peak | **57** @ 71 s | **69** @ 67 s | B's peak is higher by more than 6 |
+| RoR over the curve, max | +11 | +22 | — |
+| `e` from 180 s | −1.6 | −1.6 | it differs by more than 0.5: something other than the switch changed |
+
+The sim is one roast's plant and its own state at 28 s, so read B − A, not the
+absolute values. If A and B come out alike, the 45 s step was not the
+disturbance and the RoR hump is the bed catching up.
 
 ## HANDOFF — after roast 62 (2026-09-13): the fan step is **1.4-1.7 degC** and drying keeps ~1.5
 
