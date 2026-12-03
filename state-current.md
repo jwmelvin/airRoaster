@@ -30,6 +30,14 @@
 
 Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
 
+**Roasts 70-71:** two 303 g batches of `C1049` (El Salvador 2024, Finca
+Kilimanjaro natural; new to this machine) on
+`artisan/profile_303g_m18C_C1049_v13.alog` — FCs 200.0 at 6:17 (the operator's
+call; one Behmor crack at 208.8 less the 5-9 degC probe offset says ~202),
+DROP 100 s later at +13.3, greens −18 nominal, moisture 11 % nominal. Same
+schedule as v12; the fit misses its marks by up to 0.3 at this crack time. The
+file's coffee metadata is the template's (`C1043`); set the roast's own in Artisan.
+
 1. **ON, PID on, fan at `Fan FULL` (64).** Preheat under PID control until BT has sat at
    the background's charge temperature (about 130) for **2 minutes**.
 2. **Dump the beans.** No button and no alarm to tick.
