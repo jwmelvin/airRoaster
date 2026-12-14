@@ -569,3 +569,66 @@ weight                 303 → 264.8 g, 12.61 %           303 → 263.6 g, 13.00
 - **Weight loss 12.61 against 13.00 %**, with 71 dropped 5 s sooner at the same
   temperature. That is within what two batches of one lot do, so it is not a
   development effect.
+
+### Roasts 72 and 73 (2026-12-13) — 300 g `C1078` ×2 at +10: the crack repeats at 195.1-195.5, the beds agree within 0.4 degC, and the 3:00 deficit is the loop's
+
+72 on `profile_300g_p10C_C1078_v14.alog`, 73 on `..._v16.alog`. The two files
+are identical (within 0.02 degC) up to 5:55; v16 has the gentler development
+(DROP 203.2 at 6:45, RoR 10.9 → 6.2). Both are closed loop: the PID ran from
+15.5 s to DROP, and neither background carries inlet events.
+
+```
+                       72 (v14)                         73 (v16)
+preheat                inlet 139.5 / BT 130.5           inlet 135.5 / BT 129.2, fan 64 only 1:37,
+                                                        BT still rising +1.6/min at charge
+charge SV 3-15.5 s     151.3 held                       153.7 held
+TP                     73.6 @ 28 s                      73.2 @ 28 s   (model 74.5 @ 27)
+e 45/60/100/180        −3.1/−1.4/+1.6/−1.9              −3.4/−2.2/+1.5/−1.6
+entry slope 85-115     −0.8                             −0.2
+RoR 120/150/180/200    24.4/23.6/23.2/22.4 (curve 28→21) 24.4/24.0/22.8/22.0
+DRY END                183.5 s                          182.5 s
+FCs                    195.5 @ 355.5 s, slope 9.2       195.1 @ 352.5 s, slope 9.2 (curve 10.9)
+development            37 s, +5.5, dumped @ 392 s       47 s, +7.2, DROP 202.3 @ 399.5 s
+                       201.1, mark 11 s late            (plan: 50 s, +7.0, 203.2)
+weight                 300 → 264.8 g, 11.73 %           weight-out not entered
+```
+
+- **The two beds are one roast.** From 90 s to 385 s BT differs by at most 0.4
+  degC. The preheats, the held charge SV (151 against 154) and the development
+  file all differed, and none of it shows.
+- **`T_FC` for `C1078`: 195.1 and 195.5, at 5:53-5:55.** The 200 at 6:17 guessed
+  for v16 is out. The early archive has one more Gesha: `C1077` (Colombia El
+  Paraiso Geisha, 250 g, charged at room temperature, inlet schedule) cracked at
+  **196.8 and 196.1** (roasts 21-22). So a +10 charge is not needed to explain
+  a crack in the 195s. It is suggestive only: different origin and a different
+  era.
+- **Development: the machine followed the gentle file.** RoR held 8.4-9.2 for
+  30 s after the crack, against a curve going 10.8 → 7.8. `e` stayed between
+  −0.6 and −1.0 until the dump. v14's crash would have needed 6.6 by 395 s.
+  73 was dumped 47 s after the crack, 3 s short of the plan, at 202.3.
+- **The 3:00 deficit repeats: −1.6 with a clean entry slope** (−0.2). That
+  makes six roasts at −1.6 to −2.3 (66-69, 72, 73).
+- **The CHARGE action again let one PID sample through.** It fired at 1.0-1.5 s
+  (Air 64 twice, `INLET 140` at 1.5). The PID then wrote 154 at 2.5 s, which
+  held until 15.5 s. The pattern is the same as 72's, to the half-second. The
+  dip still landed on the model on both, so the 11-14 degC of held inlet costs
+  under 1.3 degC of TP.
+- **Alarm row 11 works.** `IN-SV` was at most 1.5 from DRY END to DROP−5 s.
+  The spike began at 399.0 s, and the DROP mark landed at 399.5. SV went to 0
+  at 400.5-401.0, while HT was already at 3 % at 400.0 and 0 by 400.5.
+  Heat-off took one second from the spike.
+
+**Where the flat drying RoR comes from.** Use the same shape of ratio on every
+roast: `k = RoR / (Inlet(t − 13.5 s) − BT)`, read at BT levels. It is the heat
+uptake per degC of drive. On 72 and 73 it falls smoothly, 8.9 → 7.1 → 5.8 (×10⁻³
+/s) at BT 100 / 150 / 180. That is inside the spread of the 250 g
+inlet-schedule roasts 20-33, which run 8.7-10.3 → 6.2-8.0 → 5.4-7.0. There is no
+extra drying dip on 72/73. Under those smooth inlet ramps the same `k` gives a
+**steadily falling RoR** (about 36 → 21 over BT 120-180). On 72/73 RoR is
+**flat at about 23** over BT 125-155 because of what the loop did to the inlet:
+it eased the inlet 180 → 172 over 60-110 s while BT ran +1.6 ahead (the tail of
+the lookahead swing), then climbed it 175 → 208 by 3:00. **So the plateau, and
+the −2 at 3:00 with it, comes from the loop's swing and the curve together, not
+from a drying behaviour the curve ignores.** It is a reading off one
+assumed-lag ratio, not a fit. A smooth input cannot identify gain and lag
+separately (state-history-residual.md § Roast 20 revisited).

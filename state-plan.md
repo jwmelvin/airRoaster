@@ -1880,8 +1880,23 @@ roasts 47-48 it runs **through first crack**, because the crack is one of the
 things being measured.
 
 **What it gives, per coffee.** The crack temperature and time with no loop in
-the way. The drying plateau's level and length (the drying load, directly). The
-inlet-to-BT response (gain and lag), refit per lot with `tools/analysis/plantfit.py`.
+the way, and the bed's natural RoR shape under a known inlet.
+
+**What the archive already says (2026-12-13; roast-space.md § Roasts 72 and
+73).** Roasts 20-38 *are* this run, on a decelerating ramp: 150 at 0 s, about
+210 at 3:00, about 240 at 5:30. They were mostly 250 g at room temperature.
+Two of their findings change this proposal:
+
+- **There is no drying plateau under a smooth inlet.** RoR falls steadily, 36
+  → 21 over BT 120-180. The heat uptake per degC of drive, read against BT, is
+  the same as on 72/73. The flat ~23 on 72 comes from the loop's swing in the
+  inlet. So the run would show the shape the curve should have, and the loop
+  as it is would still swing.
+- **It cannot give gain and lag.** A smooth input is reproduced by a
+  polynomial in time, so `plantfit.py` has nothing to fit (state-history-residual.md
+  § Roast 20 revisited: residual flat to 7 % across all `a`). Per-lot plant
+  numbers need a step or a doublet in the schedule, which then disturbs the
+  crack being measured.
 
 **What it leads to.** Author backgrounds as **the predicted BT under a smooth
 inlet**, from that fit, with the drying plateau in it, and let the loop trim
