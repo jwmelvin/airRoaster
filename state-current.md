@@ -11,8 +11,12 @@
 > - [state-archive.md](state-archive.md) — completed firmware work and the
 >   F-numbered review findings.
 > - **Roasts 72-73 are next** (`C1078`, 300 g at +10, a development pair: drop
->   205 at ~0:52 against 208 at ~1:07). **Roasts 70-71 ran and are not yet
->   scored; on neither did the hands-free CHARGE action fire** (§ How to roast).
+>   205 at ~0:52 against 208 at ~1:07). **Check the CHARGE action first**: it
+>   fired on neither 70 nor 71 (§ How to roast).
+> - **Roasts 70-71** (`C1049`, 303 g ×2, one background): both first minutes
+>   unscored (71 kicked like 69; 70 sat at the 100 floor to 75 s). Late roast
+>   repeats: FCs 201.3-201.5 at 6:18-6:19, +6.4-6.6 in 50-55 s of development
+>   (§ Roasts 70-71 below).
 > - **Roasts 68-69** (`C1051`, fan pair): 69 skipped the CHARGE gate, so only the heat-transfer ratio scores (+4 to +7 % for fan 63 against 60). **Next target: the −2.2 degC at 3:00 that roasts 66-69 all share** (§ Roasts 68-69 below).
 > - **Roasts 66-67** (two 376 g batches of `C1069`, lookahead at TP against at 45 s) ran and do not score the switch: their dips differed before either switch acted. See § Roasts 66-67 below.
 > - [roast-space.md](roast-space.md) — a second effort, started 2026-11-15:
@@ -68,10 +72,8 @@ Artisan.
 **Before roast 72: confirm the CHARGE action is loaded.** In Config → Events →
 Buttons, the CHARGE button's action must read Multiple Event `4,19,28`, and
 button 28 `INLET 140` must exist (value 15.0). **Roasts 70 and 71 logged no
-`INLET 140` event** (it would read `T_inlet` 140, value 15.0): 70 held the
-inlet at **100**, not 140, from the drop to 1:15 and then saturated at 300;
-71's loop stayed on through the drop and commanded **239 at 3 s**, roast 69's
-kick. The settings export `artisan/artisan-settings_20261118.aset` (untracked,
+`INLET 140` event** (it would read `T_inlet` 140, value 15.0); see § Roasts
+70-71. The settings export `artisan/artisan-settings_20261118.aset` (untracked,
 written 22:11 on 2026-11-18, before the hands-free commit) has no CHARGE action
 and no button 28, which suggests the operator's Artisan is still running that.
 Load `airRoaster_cascadePID_preheat.aset` again and check.
@@ -104,6 +106,21 @@ with 140 held from 0 to 15 s, is what a roast under this procedure looks like.
 
 **No more per-batch toggles.** Paired experiments that need a config change
 between batches are off the table. One standard schedule, every roast.
+
+## Roasts 70-71: the hands-free charge did not run, and the late roast did not care
+
+Two 303 g batches of `C1049` on one background (v13). **Neither first minute
+scores.** 71 was charged from a machine still on PID and not soaked (BT 28 at
+−46 s), and the loop kicked the inlet to 231 by 5.5 s, which is roast 69 again.
+70's inlet went to 100 at −3.5 s, and the PID-on at 16.5 s left it at the floor
+until 75 s, with the cause not in the log. That cost 25 degC at 90 s, and 70
+then overshot to +6.9 at 150 s on a saturated inlet.
+
+**From 4:00 the two agree within 0.5 degC.** Both cracked at 201.3-201.5, 7 s
+ahead of the curve and at its slope (10.2-10.4), and both gained +6.4-6.6 in the
+50-55 s after (DROP 207.9 on both; 12.61 and 13.00 % loss). 71's `e180` is
+−2.02, close to the shared −2.2, but its entry slope is −8.7, so it neither
+confirms nor refutes that residual. Full record: roast-space.md § Roasts 70 and 71.
 
 ## Roasts 68-69: the fan pair, and the residual every roast shares
 

@@ -515,3 +515,55 @@ not robust. **The window clear of the dip says +4 to +7 % for +15 % of flow**
   carried over from the Behmor through the measured probe offset.
 - **The kick is still there whenever the gate is skipped.** It costs nothing
   after 2:30, but it ruins the first minute's evidence.
+
+### Roasts 70 and 71 (2026-12-02) — 303 g `C1049` ×2 on one background: the first minute is unscored on both, the late roast repeats
+
+Both on `profile_303g_m18C_C1049_v13.alog` (FCs 200.0 at 6:17, DROP +13.3 at
++100 s). Meant to be the first two roasts under the hands-free charge
+(state-current.md § How to roast); **the CHARGE action fired on neither**: no
+`T_inlet` 140 event (value 15.0) appears in either log.
+
+```
+                       70                               71
+preheat                inlet held 150 (SV flat)         from cold: BT 28 at −46 s, PID on, not soaked
+charge                 BT 126.8, inlet 150 → 100 @ −3.5 s   BT 124.8, inlet 164 (PID on)
+SV 0-15 s              100 held                         100 @ 2 s → 231 @ 5.5 s (roast 69's kick)
+SV 15-75 s             100: PID on @ 16.5 s, but SV      PID on throughout; lookahead step +11.7 @ 32.5 s
+                       leaves the floor only @ 75 s,
+                       straight to 300 for ~20 s
+TP                     47.6 @ 40 s (curve 59.0 @ 29)    66.7 @ 24 s
+e 30/45/60/90/120      −8.8/−18.2/−23.6/−24.9/−0.7      +9.0/+10.1/+9.4/+5.7/+1.5
+entry slope 85-115     +44.9 (unscored)                 −8.7 (unscored)
+e 150/165/180/240/300  +6.9/+4.9/+2.3/−0.7/−0.4         −0.8/−1.7/−2.0/−1.1/−0.2
+FCs                    201.5 @ 379 s, slope 10.4        201.3 @ 378 s, slope 10.2  (curve 10.1-10.2)
+                       (7 s before the curve reaches that BT, as on 66-69)
+development, DROP      55.0 s +6.4, 207.9 @ 434 s       50.5 s +6.6, 207.9 @ 429 s
+weight                 303 → 264.8 g, 12.61 %           303 → 263.6 g, 13.00 %
+```
+
+- **Neither first minute scores anything.** 71 is roast 69 again: the loop was on
+  through the drop, the target fell under BT, and the inlet setpoint went to
+  231 within 6 s. 70 went the other way. Something set the inlet to 100 at
+  −3.5 s, probably the old CHARGE button's PID OFF, since Fan FULL came 4.5 s
+  earlier. Row 6's PID on then logged at 16.5 s but left SV at the floor until
+  75 s. The log does not say why. It may have been a manual PID ON at 75 s.
+  The bed sat at 48-50 for 25 s and was 25 degC behind at 90 s.
+- **And the late roast did not care.** From 4:00 the two roasts agree within 0.5 degC.
+  Both cracked 7 s ahead of the curve at its own slope, and both gained
+  +6.4-6.6 in the 50-55 s after it. This is the fifth and sixth roast to say
+  the first two minutes do not reach the back half. 70 recovered with a
+  saturated 300-degC inlet, overshot to +6.9 at 150 s, and was back on the
+  curve by 3:30.
+- **The −2.2 at 3:00 neither confirms nor refutes.** 71's `e180` is −2.02 and
+  its trough sits there (−2.02 at 180 s, against −2.2 to −2.3 on 66-69), but
+  its entry slope is −8.7, outside the ±2 gate. 70's +2.28 is an overshoot
+  that is still settling.
+- **`T_FC` for `C1049` on this probe: 201.5 and 201.3**, against the 200.0 the
+  background was labelled with and ~202 from the Behmor less the probe offset.
+- **Development: +6.4 to +6.6 in 50-55 s from RoR 10.2-10.4 at the crack.** The
+  curve asked for about +7.5 over that span. Mean `e` in development is
+  +0.7/+0.8 because the bed entered it already ahead. This is the reference
+  roasts 72-73's development targets are planned against.
+- **Weight loss 12.61 against 13.00 %**, with 71 dropped 5 s sooner at the same
+  temperature. That is within what two batches of one lot do, so it is not a
+  development effect.
