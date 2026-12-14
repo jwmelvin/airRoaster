@@ -11,8 +11,10 @@
 > - [state-archive.md](state-archive.md) — completed firmware work and the
 >   F-numbered review findings.
 > - **Roasts 72-73 are next** (`C1078`, 300 g at +10, a development pair: drop
->   205 at ~0:52 against 208 at ~1:07). **Check the CHARGE action first**: it
->   fired on neither 70 nor 71 (§ How to roast).
+>   205 at ~0:52 against 208 at ~1:07). **72 ran**: the hands-free charge
+>   worked, the dip landed on the model (TP 73.6 at 28 s against 74.5 at 27 s),
+>   and `C1078` cracked at **195.5 at 5:55**. **73 is re-planned** on v16 and
+>   the inlet-spike DROP alarm is in the file (§ How to roast).
 > - **Roasts 70-71** (`C1049`, 303 g ×2, one background): both first minutes
 >   unscored (71 kicked like 69; 70 sat at the 100 floor to 75 s). Late roast
 >   repeats: FCs 201.3-201.5 at 6:18-6:19, +6.4-6.6 in 50-55 s of development
@@ -37,39 +39,49 @@
 
 Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
 
-**Roasts 72-73:** two 300 g batches of `C1078` (Guatemala 2026, Acatenango
-Gesha; new to this machine), greens **+10** (warmer than any roast in the
-series), moisture 11 % nominal, FCs 200.0 at 6:17 (the operator's estimate).
-A development pair: the two files are identical to FCs and differ only after it.
-
-| roast | background | DROP target | development |
-|---|---|---|---|
-| 72 | `artisan/profile_300g_p10C_C1078_v14.alog` | **205.0 at 7:09** | 52 s (window 0:45-1:00), RoR 10 → 2.9 |
-| 73 | `artisan/profile_300g_p10C_C1078_v15.alog` | **208.0 at 7:24** | 67 s (window 1:00-1:15), RoR 10 → 4.9 |
+**Roast 73:** 300 g of `C1078` (Guatemala 2026, Acatenango Gesha), greens
++10, on **`artisan/profile_300g_p10C_C1078_v16.alog`**. It is v14 (roast 72's
+file) to within 0.02 degC up to the crack roast 72 actually had, then a gentler
+development: **DROP 203.2 at 6:45, 50 s after a crack at 5:55**, RoR 10.9 → 6.2
+(v14 crashed 10 → 2.9). Slightly longer and hotter than 72, which dumped about
+37 s after the crack at 201.1.
 
 ```
-make_background.py --mass 300 --greens-temp 10 --fcs 377:200.0 --ror-at-fcs 10.0 \
-    --dry-end 180:149.6 --drop-after 52:5.0 --moisture-greens 11.0   # v14; v15: 67:8.0
+make_background.py --mass 300 --greens-temp 10 --fcs 355:196.16 --ror-at-fcs 10.92 \
+    --dry-end 180:149.6 --drop-after 50:7.0 --moisture-greens 11.0
 ```
 
-- **DRY END moves to 3:00 (from 3:12).** From a +10 charge the dip bottoms at
-  **TP 74.5 at 27 s** (v13: 59.0 at 29 s), and v13's marks cannot be reached
-  from there: at 3:12 the fit misses RoR@FCs by +1.25 and DRY END by +0.6. 3:01
-  is the latest DRY END that solves square; 3:00 has all four at 0.00. The curve
-  runs 16 degC above v13 at 30 s, 8 at 2:00, and within 1 degC from 5:00 to FCs; the RoR peak is 38 at 53 s (v13: 44). Untested at this charge
-  temperature: the dip model is calibrated at +25 and −12, so +10 is interpolated.
-- **Drop by the clock or the temperature, whichever the operator decides first, not by the mark.** The DROP marks sit 30 s late (`--hold`).
-- **Roast 72's development asks the loop to crash RoR from 10 to 2.9 in 52 s**, which an 86 s plant lag will not follow. Roasts 70-71 (same RoR 10 at
-  FCs) gained **+6.4 to +6.6 in 50-55 s** after the crack; expect 72 to reach 205
-  early, around 0:40-0:45. Roast 73's +8 in 67 s is close to what the machine did on its own.
-- **The bean, not the label, starts the development clock.** `C1049` on a
-  200.0 label cracked at **201.3-201.5, at 6:18-6:19** (`beans.py`). If `C1078`
-  does the same, 205 comes sooner after the crack than the file says.
+(`--fcs 355:196.16 --ror-at-fcs 10.92` is v14's own BT and slope at 355 s, so
+the curve before the crack is unchanged. The bean cracked at 195.5, 0.7 below it.)
 
-The files' coffee metadata is the template's (`C1043`); set the roast's own in
+- **Drop by the clock after the crack you hear, or by temperature.** The file's
+  DROP mark sits 30 s late (`--hold`).
+- **DROP now marks itself from the inlet spike (alarm row 11), at any roast
+  length.** Artisan's own auto-DROP cannot fire before 7:00 (state-plan.md §
+  Auto-DROP detection), which is why roast 72's dump at 6:32 went unmarked for
+  11 s. `IN-SV` is the second channel of the virtual device (`Y3-Y7`, Inlet
+  minus SV, LCD visible). On roasts 66-72 it reads **+17 to +27 at the dump**
+  and never more than **+2.1** between DRY END and 5 s before it. The DROP
+  action only runs when no DROP is marked, so the DeltaBT row and a manual
+  press are both harmless backups. **Load the file again before roast 73**, and
+  check row 11 and the `IN-SV` LCD.
+
+Roast 72 on v14 (`C1078`, 300 g, +10): CHARGE action fired (inlet 140 at
+1.5 s; SV crept to 151 at 3 s and held there until 15 s, so PID OFF landed a
+sample late). TP **73.6 at 28 s** against the model's 74.5 at 27 s, the first
+scorable first minute since 68. The lookahead step at ~37 s (SV 149 → 172)
+overshoots: RoR 46 against the curve's 38 at 55-65 s, `e` −3.1 at 45 s, +1.6 at
+100 s, −1.9 at 3:00, about 0 by 4:40. The 3:00 trough matches the −2.2 on 66-69
+(entry slope −0.8, inside the gate), and the bed's RoR holds a **flat ~23 over
+110-200 s** while the curve declines 29 → 21: the curve, not the swing, is what
+the bed misses in drying. FCs **195.5 at 355 s** at slope 9.2 (curve 10.9),
+dumped at ~392 s at 201.1, 11.73 % loss. Whether a +10 charge itself moves the
+crack is open (one roast; C1049 at 303 g and −18 cracked at 201.4).
+
+The file's coffee metadata is the template's (`C1043`); set the roast's own in
 Artisan.
 
-**Before roast 72: confirm the CHARGE action is loaded.** In Config → Events →
+**Every roast: confirm the CHARGE action is loaded.** In Config → Events →
 Buttons, the CHARGE button's action must read Multiple Event `4,19,28`, and
 button 28 `INLET 140` must exist (value 15.0). **Roasts 70 and 71 logged no
 `INLET 140` event** (it would read `T_inlet` 140, value 15.0); see § Roasts
@@ -103,8 +115,11 @@ from the mark lands before 3.5 s. The explicit `INLET 140` covers the case
 where it lands one sample late, after the floor sample, and it gives every
 roast the held-140 inlet the dip model assumes. Roast 68, whose PID was off
 with 140 held from 0 to 15 s, is what a roast under this procedure looks like.
-**Not yet seen working** (see roasts 70-71 above). On roast 72, check that SV is flat at 140 from the mark to
-15.5 s. Pressing the old CHARGE button as well is harmless.
+**Worked on roast 72, but held 151, not 140**: `INLET 140` landed at 1.5 s,
+then one more PID sample wrote 151 at 2.5-3 s before PID OFF took effect.
+That is 11 degC of inlet against roast 69's 100, and the dip still landed on
+the model. Check SV from the mark to 15.5 s on every roast. Pressing the old
+CHARGE button as well is harmless.
 
 **No more per-batch toggles.** Paired experiments that need a config change
 between batches are off the table. One standard schedule, every roast.
@@ -681,6 +696,7 @@ state-plan.md § TEST PLAN § B1.
 | **8** | **off** (ON in `floor100.aset`) | CHARGE | **01:45** | | > | 0 | Event Button | **27 = `LA 12`** |
 | **9** | ON, **If Alarm 6** | CHARGE | 00:00 | **ΔBT** | > | **5** | Event Button | **21 = `LA 6`** |
 | **10** | **ON for A, off for B** | CHARGE | **00:10** | | > | 0 | Event Button | **26 = `Fan 60`** |
+| **11** | **ON** (new 2026-12-13) | DRY END | 00:00 | **`IN-SV`** | > | **10** | DROP | |
 
 **Row 9 moves the lookahead switch to the turning point, as the first ΔBT
 above +5 degC/min after `PID on`; row 4 stays as the backstop** (a second

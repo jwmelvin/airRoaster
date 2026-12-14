@@ -1850,6 +1850,69 @@ before** the DROP mark against the DeltaBT alarm's **6-7 s after**, with 4-8×
 margin over the armed window — but roast 56's heat-off chain took 17.5 s to act
 on a mark it already had, and that is the first thing to fix.
 
+**In `airRoaster_cascadePID_preheat.aset` from 2026-12-13 (alarm row 11)**,
+after roast 72 dumped at 6:32 and went unmarked for 11 s: virtual channel
+`IN-SV` = `Y3-Y7` (the virtual device's second channel, alarm source 5), above
+10, from DRY END, offset 0, action DROP. Re-measured on roasts 66-72: +17 to +27
+at the dump, at most +2.1 from DRY END to 5 s before it. Score on roast 73: the
+DROP mark should land within ~1 s of the inlet spike, and `HT` should reach 0
+at once (the roast 56 check).
+
+## Characterising a new coffee: a smooth inlet curve, BT loop off (proposed 2026-12-13)
+
+**The question.** What does a coffee do on this machine when nothing fights it?
+Every cascade roast answers that through the BT loop, which bends the inlet
+to follow a curve. On roast 72 the bed held a **flat RoR of ~23 over 110-200 s**
+while the curve asked for a smooth decline from 29 to 21, and the lookahead step
+at ~37 s started a damped swing (`e` −3.1 → +1.6 → −1.9 → 0 over 4 minutes).
+The background authors what we think the bed does. This run measures what the
+bed does.
+
+**The run.** One batch per new coffee, normal mass. BT loop off for the whole
+roast (`pidOnCHARGE = false`), and the inlet replayed from a smooth schedule
+through the existing open-loop harness (§ The characterisation-run config:
+`specialeventplayback` on `T_inlet` and `Air`, press DROP by hand or use alarm
+row 11). **The same schedule for every coffee**, so differences in BT are the
+coffee's. The natural candidate is roast 72's own inlet trace, smoothed: 140
+held through the dip, ~180 at 0:50-1:00, easing to ~172 over 1:30-1:45, ~208 at 3:00 and ~244 at 6:20. It
+produced a sound roast, so the characterisation batch is still drinkable. Unlike
+roasts 47-48 it runs **through first crack**, because the crack is one of the
+things being measured.
+
+**What it gives, per coffee.** The crack temperature and time with no loop in
+the way. The drying plateau's level and length (the drying load, directly). The
+inlet-to-BT response (gain and lag), refit per lot with `tools/analysis/plantfit.py`.
+
+**What it leads to.** Author backgrounds as **the predicted BT under a smooth
+inlet**, from that fit, with the drying plateau in it, and let the loop trim
+instead of steer. That is an engine change (`make_background.py`, after the
+characterisation data exists), and it is aimed at the −2.2 at 3:00 that every
+roast since 66 shares.
+
+**Open: the charge temperature may move the crack.** `C1078` at +10 cracked at
+195.5. A +10 charge changes the bean's internal gradient through drying, not
+only the dip. One roast cannot separate coffee from charge temperature. If a
+lot is roasted both frozen and warm on the same schedule, compare its crack
+temperatures.
+
+## Rehydration pair: what moisture alone does (proposed 2026-12-13)
+
+**The question.** Is a fresh coffee's early, cool crack (`C1078`, 195.5) its
+moisture? Two batches of one known lot on one background: one as received, one
+rehydrated by **+2 % of green mass in water**. Mist it on, seal it, and rest it
+48 h, turning it twice. Weigh before and after to get the moisture actually
+added.
+
+- **Lot:** one with an established crack temperature on this probe: `C1049`
+  (201.3-201.5) or `C1043` (197.4). Same mass, same charge temperature, same
+  background, so the only change is the water.
+- **What it scores:** DRY END time, the drying plateau's length, the crack
+  temperature and time, and weight loss. It also tests the drying term's
+  unmeasured assumption that `K` scales with water mass (tools/README.md §
+  The drying term), since `K` predicts its own change from 11 to 13 %.
+- **Caveat:** surface-absorbed water is not the bound water of a new crop.
+  This tests moisture, not freshness. A null result does not rule out freshness.
+
 ## Later / not scheduled
 
 - **Vision module — camera-based fan trim for bean circulation** (idea opened
