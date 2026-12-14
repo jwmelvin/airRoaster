@@ -20,6 +20,7 @@ reproduces the outer loop so tuning can be tested before it is roasted.
 | `roast47_ff.py` | refits `feedforward()` from roast 47's fan x SV grid; **stdlib only**, no venv needed |
 | `roast48_ff.py` | the same grid **loaded** (roast 48, 400 g): does the empty map transfer, is `slope(SV)` a line, and the pooled 47+48 fit; **stdlib only** |
 | `roast49_step6.py` | roast 49 against state-plan.md § Step 6's predictions, and the PID replay at 0.5 s sampling |
+| `roast74_lookahead.py` | roast 73's plant fitted, the loop closed on it, and lookahead schedules compared at the scorecard's points: the −2 at 3:00 is the integrator's ramp lag, not the lookahead step |
 | `deadtime_vs_lag.py` | is `Inlet -> BT` a deadtime or a lag?  Excitation screen, the `(theta, tau2)` identifiability surface, the two-lag bootstrap, the margin arithmetic under both structures, and what it does to the step-9 lead |
 | `charge_state.py` | how cold the beans were: the control-independent mixing proxy, air-corrected; **stdlib only** |
 | `charge_thermal.py` | the charge-thermal test's two no-flow charge decays. Primarily an **identifiability report**: what the still-air decay measures (the probe's weighting onto the chamber, the fan-burst bias) and what it cannot (the chamber capacity, the charge temperature). ~14 min |

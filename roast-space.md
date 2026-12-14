@@ -627,8 +627,23 @@ extra drying dip on 72/73. Under those smooth inlet ramps the same `k` gives a
 **steadily falling RoR** (about 36 → 21 over BT 120-180). On 72/73 RoR is
 **flat at about 23** over BT 125-155 because of what the loop did to the inlet:
 it eased the inlet 180 → 172 over 60-110 s while BT ran +1.6 ahead (the tail of
-the lookahead swing), then climbed it 175 → 208 by 3:00. **So the plateau, and
-the −2 at 3:00 with it, comes from the loop's swing and the curve together, not
-from a drying behaviour the curve ignores.** It is a reading off one
-assumed-lag ratio, not a fit. A smooth input cannot identify gain and lag
-separately (state-history-residual.md § Roast 20 revisited).
+the lookahead swing), then climbed it 175 → 208 by 3:00. **So the plateau
+comes from the loop, not from a drying behaviour the curve ignores.** This is a
+reading off one ratio with an assumed lag, not a fit. A smooth input cannot
+identify gain and lag separately (state-history-residual.md § Roast 20
+revisited).
+
+**But the −2 at 3:00 is not the swing; it is the integrator's ramp lag
+(`tools/analysis/roast74_lookahead.py`).** Fit a plant on 73 (`a` 0.0138/s, θ
+5.5 s) and close the loop on it with the ported PID. It reproduces 73 from
+100 s on (+1.1 / −0.8 / −1.5 / −0.5 against the measured +1.8 / −0.5 / −1.4 /
+−0.5 at 100 / 140 / 180 / 240 s), though not the dip: −6.2 against −3.0 at
+45 s. Change only how lookahead 6 arrives (from PID-on, at 90 s, staged
+2-4-6, staged 1 per 5 s) and `e180` stays between −1.46 and −1.49 every time.
+The arithmetic agrees: over 110-180 s the inlet has to climb about 28 degC/min.
+At Kp 2.4 / Ki 0.056 an integral ramp that fast needs about 4 degC of error on
+the lookahead target. Lookahead 6 supplies about 2.2 of it, which leaves about
+−2 on BT. Where the inlet climbs slowly (240-300 s), `e` is about 0. Raising
+lookahead over that window closes it in the model: 9 s from 90 s back to 6 at
+240 s gives `e180` −0.3 and rms 0.98 over 60-300 s (as run: 1.11). 12 s
+overshoots (+2.7 at 140 s).

@@ -120,7 +120,11 @@ on 72/73. The bed's heat uptake per degC of drive, read against BT, is the
 same in both eras. The early beds came out with a steadily falling RoR, 36 → 21
 over BT 120-180. The ~23 plateau on 72/73 comes from what the loop did to the
 inlet: it eased it 180 → 172 at 60-110 s while BT ran +1.6 ahead, then climbed
-it back. That is a swing artefact, not drying physics. `C1077`, another Gesha,
+it back. The −2 at 3:00 is a separate thing, the integrator's ramp lag where
+the inlet has to climb about 28 degC/min (110-180 s). In closed-loop
+simulation on a plant fitted to 73, every way of bringing in lookahead 6 leaves
+`e180` at −1.5, and lookahead 9 over 90-240 s brings it to −0.3
+(`tools/analysis/roast74_lookahead.py`). `C1077`, another Gesha,
 cracked at 196.1-196.8 at room temperature in that era, so a +10 charge is not
 needed to explain 195. Full record: roast-space.md § Roasts 72 and 73.
 
