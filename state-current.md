@@ -14,8 +14,14 @@
 >   degC from 90 s to the dump. The crack repeated (**195.1-195.5 at
 >   5:53-5:55**), and 73 followed v16's gentler development within 1 degC.
 >   Alarm row 11 marked DROP 0.5 s after the inlet spike, with heat at 0 one
->   second later. **Roast 74 is next:** v16 again, plus lookahead 9 over
->   120-240 s, aimed at the −2 at 3:00 (§ How to roast).
+>   second later.
+> - **Roast 74 ran the lookahead-9 change, and a false CHARGE spoiled its
+>   start.** The preheat sat at inlet 150 / BT 136.5 with the PID off. Turning
+>   the PID on 2.5 s before the charge floored the inlet at 100, the empty
+>   chamber cooled, and autoCHARGE marked CHARGE about 9 s before the beans
+>   went in. By the pre-set rule it is **unscored**. On its own fitted bed it
+>   still separates: `e180` +0.05 measured, and −1.33 without the lookahead-9
+>   rows (§ Roast 74 below). **Roast 75: not yet chosen.**
 > - **Roasts 70-71** (`C1049`, 303 g ×2, one background): both first minutes
 >   unscored (71 kicked like 69; 70 sat at the 100 floor to 75 s). Late roast
 >   repeats: FCs 201.3-201.5 at 6:18-6:19, +6.4-6.6 in 50-55 s of development
@@ -40,7 +46,11 @@
 
 Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
 
-**Roast 74:** 300 g of `C1078` at +10 on **`profile_300g_p10C_C1078_v16.alog`
+**The roast 74 config is still loaded** (rows 12/13, lookahead 9 over 120-240 s).
+Roast 74 itself got a false CHARGE (§ Roast 74), so what follows is its plan
+as written, and it applies to a repeat unchanged.
+
+**Roast 74 (as planned):** 300 g of `C1078` at +10 on **`profile_300g_p10C_C1078_v16.alog`
 unchanged** (73's file). One control change: **lookahead 9 from CHARGE+120 s,
 back to 6 at CHARGE+240 s**. The change is alarm rows 12 and 13 in
 `airRoaster_cascadePID_preheat.aset`, which press the new hidden button 29 `LA 9`
@@ -105,6 +115,12 @@ Event. Fixed. Reload the file and check that the CHARGE row reads Multiple Event
 
 1. **ON, PID on, fan at `Fan FULL` (64).** Preheat under PID control until BT has sat at
    the background's charge temperature (about 130) for **2 minutes**.
+   **Do not switch the PID on, or move the inlet, in the last two minutes.**
+   `autoCharge=true` is armed for the whole preheat, and any quick BT fall
+   marks CHARGE. Roast 74: BT at 136.5 with the PID off, then PID on 2.5 s
+   before the dump. The loop aims at the background's CHARGE BT (130), so it
+   floored the inlet at 100, the empty-chamber probe fell 1 degC in 2 s, and
+   CHARGE was marked about 9 s before the beans.
 2. **Dump the beans.** No button and no alarm to tick.
 
 Everything else is in the file and fires from the CHARGE mark that autoCHARGE
@@ -137,6 +153,33 @@ harmless.
 
 **No more per-batch toggles.** Paired experiments that need a config change
 between batches are off the table. One standard schedule, every roast.
+
+## Roast 74: a false CHARGE, and the lookahead change still separates
+
+300 g `C1078` at +10 on v16, with rows 12/13 (lookahead 9 over 120-240 s on the
+CHARGE clock). **The charge:** the PID was switched on at −2.5 s from an inlet
+of 150 / BT 136.5. SV went to the 100 floor, and autoCHARGE marked the falling
+probe. The CHARGE action then held SV at 106: `INLET 140` at 1.5 s, then the
+stray PID sample at 2.5 s, the same sample as on 72/73. The beans went in at
+about 9 s, into a ~105 inlet with fan 64 for under a second (row 10 cut it to
+60 at 10 s). TP was **67.7 at 34 s** (73: 73.2 at 29.5). Row 9 fired lookahead
+6 at 43 s (SV +19), and with the background running 9 s ahead of the beans the
+inlet went to 246. BT then ran **+8.6 above the curve at 90 s** on the loop's
+clock. Entry slope −5.8.
+
+**By the rule written before the roast it is unscored**: the +1.8 at 100 s
+did not repeat. Both lookahead steps fired as designed (SV +8.5 at 120 s, −3.9
+at 240 s; predicted +9 / −3). From 160 s the bed tracked the curve within
+±0.4: **`e180` +0.05**, rms 0.23 over the scorecard window, the tightest
+yet. **The counterfactual** (`roast74_lookahead.py 74`) fits the bed on 74
+itself (60-330 s, open-loop rms 0.28) and restarts the loop from 74's state
+at 100 s. With the rows it gives `e180` +0.53; without them, **−1.33**, which is
+72/73's deficit. That supports the ramp-lag reading on a second bed. It is a
+model's answer, not a clean roast's.
+
+FCs **194.5** at 5:50 on the CHARGE clock (about 5:41 after the beans).
+DROP **205.0** at 6:56: 67 s and +10.5 of development, marked 0.3 s after the
+inlet spike. 300 → 260 g, **13.33 %**.
 
 ## Roasts 72-73: one roast twice, and the 3:00 deficit is the loop's
 

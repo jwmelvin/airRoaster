@@ -24,7 +24,15 @@ against -3.0 at 45 s). Every way of bringing in lookahead 6 leaves `e180` at
 -1.5. Lookahead 9 over 90-240 s brings it to -0.3. The 3:00 deficit is the
 integrator lagging the inlet's steepest climb, not the switch.
 
-    .venv/bin/python tools/analysis/roast74_lookahead.py
+    .venv/bin/python tools/analysis/roast74_lookahead.py        # the planning run
+    .venv/bin/python tools/analysis/roast74_lookahead.py 74     # roast 74, scored
+
+Roast 74 (2026-12-13) ran rows 12/13 but got a false CHARGE ~9 s before the
+beans. Its first two minutes are unlike 72/73 (BT +8.6 above the curve at
+90 s), so it is scored against a counterfactual instead. Fit the plant on 74
+itself (60-330 s), start the loop from 74's measured state at 100 s, and run
+it with and without the LA 9 rows. With them it gives e180 +0.53 (measured
++0.05); without them, -1.33, which is 72/73's deficit.
 """
 
 from __future__ import annotations
@@ -185,5 +193,56 @@ def main():
               f"   {np.sqrt(np.mean(e[m] ** 2)):6.2f}")
 
 
+def counterfactual_74(T0=100.0):
+    """Roast 74 from its own state at ``T0``: LA 9 rows as run, and without them."""
+    p = load_profile(ALOG % 74)
+    b = load_profile(p.raw["backgroundpath"])
+    bg = Background(b.t, b.bt, b.marks["DROP"], curvefilter=3)
+    fit, slow = fit_plant(p, lo=60.0)
+    ts, svm = channel(p, "SV")
+    ti, inl = channel(p, "Inlet")
+    t0 = 60.0
+    n = int((T_END - t0) / 0.25)
+    tt = t0 + 0.25 * np.arange(n + 1)
+    x = np.empty(n + 1)
+    x[0] = p.bt_at(t0)
+    for k in range(n):
+        x[k + 1] = x[k] + 0.25 * (fit.a * (np.interp(tt[k] - fit.theta, ti, inl) - x[k])
+                                  + slow(tt[k]))
+    d = x - p.bt_at(tt)
+    print(f"plant on 74, 60-{T_END:.0f} s: a {fit.a:.5f}/s  theta {fit.theta:.1f} s;"
+          f" open-loop rms {np.sqrt(np.mean(d ** 2)):.2f}  max {np.abs(d).max():.2f} degC")
+
+    def go(schedule, i0):
+        plant = delayed_inlet_plant(fit.a, fit.theta, slow, 0.25)
+        for xx in np.arange(T0 - fit.theta, T0, 0.25):
+            plant(xx, 0.0, float(np.interp(xx, ti, inl)))
+        return simulate(bg, cfg_for(schedule), plant, T0, T_END,
+                        bt0=float(p.bt_at(T0)), iterm0=i0,
+                        inlet0=float(np.interp(T0, ti, inl)),
+                        sv0=float(np.interp(T0 + 0.5, ts, svm)))
+
+    with_la = [(0.0, 6.0), (120.0, 9.0), (240.0, 6.0)]
+    best = None
+    for i0 in np.arange(-40.0, 150.0, 0.5):
+        o = go(with_la, i0)
+        m = (o["t"] >= T0) & (o["t"] < 119)
+        r = float(np.sqrt(np.nanmean((o["sv"][m] - np.interp(o["t"][m], ts, svm)) ** 2)))
+        if best is None or r < best[0]:
+            best = (r, i0)
+    pts = (120, 140, 160, 180, 200, 240, 280, 320)
+    print(f"Iterm at {T0:.0f} s: {best[1]:.1f} (SV rms {best[0]:.1f} over {T0:.0f}-119 s)")
+    for name, sch in (("LA 9 over 120-240 s (as run)", with_la),
+                      ("counterfactual: LA 6 throughout", [(0.0, 6.0)])):
+        o = go(sch, best[1])
+        e = o["bt"] - np.array([bg.smoothed_bt_at(v) for v in o["t"]])
+        print(f"   {name:34s}" + " ".join(f"{v}:{np.interp(v, o['t'], e):+.2f}" for v in pts))
+    print(f"   {'measured 74':34s}"
+          + " ".join(f"{v}:{p.bt_at(v) - bg.smoothed_bt_at(v):+.2f}" for v in pts))
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["74"]:
+        counterfactual_74()
+    else:
+        main()

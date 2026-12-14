@@ -647,3 +647,30 @@ the lookahead target. Lookahead 6 supplies about 2.2 of it, which leaves about
 lookahead over that window closes it in the model: 9 s from 90 s back to 6 at
 240 s gives `e180` −0.3 and rms 0.98 over 60-300 s (as run: 1.11). 12 s
 overshoots (+2.7 at 140 s).
+
+### Roast 74 (2026-12-13) — 300 g `C1078` at +10, v16 plus lookahead 9 over 120-240 s: false CHARGE, unscored, and the counterfactual separates
+
+Switching the PID on 2.5 s before the dump, from a preheat of inlet 150 / BT
+136.5, floored the inlet at 100. autoCHARGE then marked the cooling probe about
+9 s before the beans. The CHARGE action held SV at 106 (the stray PID sample
+again), and the beans got fan 64 for under a second.
+
+```
+                       74                                (73 for reference)
+TP                     67.7 @ 34 s (CHARGE clock)        73.2 @ 29.5 s
+e 60/90/120            −1.4/+8.6/+4.3                    −2.2/+1.4/+0.5
+entry slope 85-115     −5.8 (unscored)                   −0.2
+e 160/180/200/240      +0.07/−0.20/−0.01/+0.19           −1.43/−1.60/−1.01/−0.71
+SV steps (rows 12/13)  +8.5 @ 120 s, −3.9 @ 240 s        (predicted +9 / −3)
+FCs                    194.5 @ 349.5 s, slope 9.6        195.1 @ 352.5 s
+development, DROP      67 s +10.5, 205.0 @ 416.5 s        47 s +7.2, 202.3
+weight                 300 → 260.0 g, 13.33 %            not entered
+```
+
+- **Counterfactual on 74's own bed** (`tools/analysis/roast74_lookahead.py 74`;
+  plant fitted 60-330 s, open-loop rms 0.28; loop restarted from 74's state at
+  100 s): `e180` +0.53 with the rows and **−1.33 without them**. The measured
+  value is +0.05. The lookahead-9 change accounts for about 1.9 degC at 3:00,
+  which is the whole of 72/73's deficit. It is one model on an unclean roast.
+- **`T_FC` for `C1078`: 194.5**, the third crack at 194.5-195.5, now from three
+  different first minutes.
