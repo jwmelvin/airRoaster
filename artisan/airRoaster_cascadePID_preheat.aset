@@ -362,7 +362,7 @@ extramarkersizes1=6, 6, 6
 extramarkersizes2=6, 6, 6
 
 [DefaultButtons]
-buttonactions=3, 0, 0, 0, 0, 0, 20, 0
+buttonactions=20, 0, 0, 0, 0, 0, 20, 0
 buttonactionstrings="4,19,28", , , , , , "19,14,11,12", 
 buttons_undo=true
 buttonvisibility=true, true, true, true, false, false, true, false

@@ -73,10 +73,12 @@ Artisan.
 Buttons, the CHARGE button's action must read Multiple Event `4,19,28`, and
 button 28 `INLET 140` must exist (value 15.0). **Roasts 70 and 71 logged no
 `INLET 140` event** (it would read `T_inlet` 140, value 15.0); see § Roasts
-70-71. The settings export `artisan/artisan-settings_20261118.aset` (untracked,
-written 22:11 on 2026-11-18, before the hands-free commit) has no CHARGE action
-and no button 28, which suggests the operator's Artisan is still running that.
-Load `airRoaster_cascadePID_preheat.aset` again and check.
+70-71. **The file itself was wrong until 2026-12-13**: it stored the CHARGE
+action as type `3`, which in the CHARGE/DROP action list is **Modbus
+Command**. Multiple Event is `20` there, as DROP's action already had it
+(`events.py` `buttonActionTypes`, v4.2.0 and v5.0.0). The `3` came from the
+custom event buttons' own list (`extraeventsactions`), where 3 *is* Multiple
+Event. Fixed. Reload the file and check that the CHARGE row reads Multiple Event.
 
 1. **ON, PID on, fan at `Fan FULL` (64).** Preheat under PID control until BT has sat at
    the background's charge temperature (about 130) for **2 minutes**.

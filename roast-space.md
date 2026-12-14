@@ -521,7 +521,9 @@ not robust. **The window clear of the dip says +4 to +7 % for +15 % of flow**
 Both on `profile_303g_m18C_C1049_v13.alog` (FCs 200.0 at 6:17, DROP +13.3 at
 +100 s). Meant to be the first two roasts under the hands-free charge
 (state-current.md § How to roast); **the CHARGE action fired on neither**: no
-`T_inlet` 140 event (value 15.0) appears in either log.
+`T_inlet` 140 event (value 15.0) appears in either log. The `.aset` stored the
+CHARGE action as type 3, which for the mark buttons is a Modbus Command, not
+Multiple Event (20). Fixed 2026-12-13.
 
 ```
                        70                               71
