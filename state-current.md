@@ -10,6 +10,9 @@
 >   [residual](state-history-residual.md) (57-59).
 > - [state-archive.md](state-archive.md) — completed firmware work and the
 >   F-numbered review findings.
+> - **Roasts 72-73 are next** (`C1078`, 300 g at +10, a development pair: drop
+>   205 at ~0:52 against 208 at ~1:07). **Roasts 70-71 ran and are not yet
+>   scored; on neither did the hands-free CHARGE action fire** (§ How to roast).
 > - **Roasts 68-69** (`C1051`, fan pair): 69 skipped the CHARGE gate, so only the heat-transfer ratio scores (+4 to +7 % for fan 63 against 60). **Next target: the −2.2 degC at 3:00 that roasts 66-69 all share** (§ Roasts 68-69 below).
 > - **Roasts 66-67** (two 376 g batches of `C1069`, lookahead at TP against at 45 s) ran and do not score the switch: their dips differed before either switch acted. See § Roasts 66-67 below.
 > - [roast-space.md](roast-space.md) — a second effort, started 2026-11-15:
@@ -30,13 +33,48 @@
 
 Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
 
-**Roasts 70-71:** two 303 g batches of `C1049` (El Salvador 2024, Finca
-Kilimanjaro natural; new to this machine) on
-`artisan/profile_303g_m18C_C1049_v13.alog` — FCs 200.0 at 6:17 (the operator's
-call; one Behmor crack at 208.8 less the 5-9 degC probe offset says ~202),
-DROP 100 s later at +13.3, greens −18 nominal, moisture 11 % nominal. Same
-schedule as v12; the fit misses its marks by up to 0.3 at this crack time. The
-file's coffee metadata is the template's (`C1043`); set the roast's own in Artisan.
+**Roasts 72-73:** two 300 g batches of `C1078` (Guatemala 2026, Acatenango
+Gesha; new to this machine), greens **+10** (warmer than any roast in the
+series), moisture 11 % nominal, FCs 200.0 at 6:17 (the operator's estimate).
+A development pair: the two files are identical to FCs and differ only after it.
+
+| roast | background | DROP target | development |
+|---|---|---|---|
+| 72 | `artisan/profile_300g_p10C_C1078_v14.alog` | **205.0 at 7:09** | 52 s (window 0:45-1:00), RoR 10 → 2.9 |
+| 73 | `artisan/profile_300g_p10C_C1078_v15.alog` | **208.0 at 7:24** | 67 s (window 1:00-1:15), RoR 10 → 4.9 |
+
+```
+make_background.py --mass 300 --greens-temp 10 --fcs 377:200.0 --ror-at-fcs 10.0 \
+    --dry-end 180:149.6 --drop-after 52:5.0 --moisture-greens 11.0   # v14; v15: 67:8.0
+```
+
+- **DRY END moves to 3:00 (from 3:12).** From a +10 charge the dip bottoms at
+  **TP 74.5 at 27 s** (v13: 59.0 at 29 s), and v13's marks cannot be reached
+  from there: at 3:12 the fit misses RoR@FCs by +1.25 and DRY END by +0.6. 3:01
+  is the latest DRY END that solves square; 3:00 has all four at 0.00. The curve
+  runs 16 degC above v13 at 30 s, 8 at 2:00, and within 1 degC from 5:00 to FCs; the RoR peak is 38 at 53 s (v13: 44). Untested at this charge
+  temperature: the dip model is calibrated at +25 and −12, so +10 is interpolated.
+- **Drop by the clock or the temperature, whichever the operator decides first, not by the mark.** The DROP marks sit 30 s late (`--hold`).
+- **Roast 72's development asks the loop to crash RoR from 10 to 2.9 in 52 s**, which an 86 s plant lag will not follow. Roasts 70-71 (same RoR 10 at
+  FCs) gained **+6.4 to +6.6 in 50-55 s** after the crack; expect 72 to reach 205
+  early, around 0:40-0:45. Roast 73's +8 in 67 s is close to what the machine did on its own.
+- **The bean, not the label, starts the development clock.** `C1049` on a
+  200.0 label cracked at **201.3-201.5, at 6:18-6:19** (`beans.py`). If `C1078`
+  does the same, 205 comes sooner after the crack than the file says.
+
+The files' coffee metadata is the template's (`C1043`); set the roast's own in
+Artisan.
+
+**Before roast 72: confirm the CHARGE action is loaded.** In Config → Events →
+Buttons, the CHARGE button's action must read Multiple Event `4,19,28`, and
+button 28 `INLET 140` must exist (value 15.0). **Roasts 70 and 71 logged no
+`INLET 140` event** (it would read `T_inlet` 140, value 15.0): 70 held the
+inlet at **100**, not 140, from the drop to 1:15 and then saturated at 300;
+71's loop stayed on through the drop and commanded **239 at 3 s**, roast 69's
+kick. The settings export `artisan/artisan-settings_20261118.aset` (untracked,
+written 22:11 on 2026-11-18, before the hands-free commit) has no CHARGE action
+and no button 28, which suggests the operator's Artisan is still running that.
+Load `airRoaster_cascadePID_preheat.aset` again and check.
 
 1. **ON, PID on, fan at `Fan FULL` (64).** Preheat under PID control until BT has sat at
    the background's charge temperature (about 130) for **2 minutes**.
@@ -61,7 +99,7 @@ from the mark lands before 3.5 s. The explicit `INLET 140` covers the case
 where it lands one sample late, after the floor sample, and it gives every
 roast the held-140 inlet the dip model assumes. Roast 68, whose PID was off
 with 140 held from 0 to 15 s, is what a roast under this procedure looks like.
-**Not yet run.** On roast 70, check that SV is flat at 140 from the mark to
+**Not yet seen working** (see roasts 70-71 above). On roast 72, check that SV is flat at 140 from the mark to
 15.5 s. Pressing the old CHARGE button as well is harmless.
 
 **No more per-batch toggles.** Paired experiments that need a config change
