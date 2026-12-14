@@ -293,10 +293,8 @@ zmax=55
 zmin=0
 
 [Batch]
-batchcounter=46
 batchprefix=airRoaster_
-batchsequence=2
-lastroastepoch=1788651713
+lastroastepoch=1797209908
 neverUpdateBatchCounter=true
 
 [CurveStyles]

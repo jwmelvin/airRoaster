@@ -2751,6 +2751,11 @@ warmest plausible TP or the gate never engages — at `dT = +42` TP is 72.5, so
 
 ### Roast 47 (2026-09-06) — Test A: the schedule replays, and `feedforward()` is refitted
 
+> **Its log is gone.** On 2026-12-13 Artisan's batch counter, reset to 47 by a
+> settings load after a factory reset, autosaved roast 73 over
+> `~/Documents/artisan/airRoaster_47.alog` and `.pdf`. No backup was found. What survives is derived:
+> `tools/analysis/ff_roast47.json`, `roast47_ff.py` and this record.
+
 Runbook step 3, the first characterisation run and the first use of the replayed
 schedule: empty roaster, PID off, background `charstep_empty_fan.alog`, config
 `airRoaster_cascadePID_char.aset`. 1064 samples, CHARGE at index 2, run to 17:00.

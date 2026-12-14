@@ -81,6 +81,10 @@ crack is open (one roast; C1049 at 303 g and −18 cracked at 201.4).
 The file's coffee metadata is the template's (`C1043`); set the roast's own in
 Artisan.
 
+**The `.aset` no longer carries a batch counter** (it reset Artisan's to 47 after a
+factory reset, and roast 73 autosaved over roast 47's log). Set the counter in
+Config → Batch…; it holds the *last* batch, and DROP increments it.
+
 **Every roast: confirm the CHARGE action is loaded.** In Config → Events →
 Buttons, the CHARGE button's action must read Multiple Event `4,19,28`, and
 button 28 `INLET 140` must exist (value 15.0). **Roasts 70 and 71 logged no
