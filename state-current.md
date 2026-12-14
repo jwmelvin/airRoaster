@@ -21,7 +21,10 @@
 >   chamber cooled, and autoCHARGE marked CHARGE about 9 s before the beans
 >   went in. By the pre-set rule it is **unscored**. On its own fitted bed it
 >   still separates: `e180` +0.05 measured, and −1.33 without the lookahead-9
->   rows (§ Roast 74 below). **Roast 75: not yet chosen.**
+>   rows (§ Roast 74 below).
+> - **Roast 75 is option B1** (lookahead 6 from PID-on, no step; rows 12/13
+>   kept), and **the preheat is one button**: PREHEAT, then dump on READY
+>   (§ How to roast). The operator is tasting 72-74 before more `C1078`.
 > - **Roasts 70-71** (`C1049`, 303 g ×2, one background): both first minutes
 >   unscored (71 kicked like 69; 70 sat at the 100 floor to 75 s). Late roast
 >   repeats: FCs 201.3-201.5 at 6:18-6:19, +6.4-6.6 in 50-55 s of development
@@ -42,46 +45,101 @@
 > to the history file for that effort. A "superseded" note is a signal the
 > content belongs elsewhere, not a way to keep it here.
 
-## How to roast (from roast 70): preheat, dump the beans, nothing else
+## How to roast (from roast 75): press PREHEAT, wait for READY, dump the beans
 
-Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
+Load `artisan/airRoaster_cascadePID_preheat.aset` and the background, and set
+the batch counter in Config → Batch… (it holds the *last* batch; DROP
+increments it). The `.aset` no longer carries one: it reset Artisan's to 47, and
+roast 73 autosaved over roast 47's log. Then:
 
-**The roast 74 config is still loaded** (rows 12/13, lookahead 9 over 120-240 s).
-Roast 74 itself got a false CHARGE (§ Roast 74), so what follows is its plan
-as written, and it applies to a repeat unchanged.
+1. **Press PREHEAT** (orange). It takes about 8 s: ON → 6 s for the WebSocket
+   → autoCHARGE off → lookahead 0 → START → 2 s → fan 64 → PID on. The PID
+   then holds BT at the background's CHARGE temperature (130), the preheat
+   72/73 had. Steps already done (Artisan ON, or recording) are skipped.
+2. **Wait for READY.** A popup says "Preheat at temperature - READY in 2 min"
+   once BT has passed 128 and is under 132 (rows 14-15). Two minutes later
+   comes a beep, "READY - dump the beans", and autoCHARGE is armed (rows
+   16-17).
+3. **Dump the beans.** Touch nothing between READY and the dump.
 
-**Roast 74 (as planned):** 300 g of `C1078` at +10 on **`profile_300g_p10C_C1078_v16.alog`
-unchanged** (73's file). One control change: **lookahead 9 from CHARGE+120 s,
-back to 6 at CHARGE+240 s**. The change is alarm rows 12 and 13 in
-`airRoaster_cascadePID_preheat.aset`, which press the new hidden button 29 `LA 9`
-(`pidLookahead(9)`) and the existing button 21 `LA 6`. Everything before 120 s
-is roast 73's configuration, so 72/73 (identical within 0.4 degC) are the
-baseline.
+**Between batches: OFF (it saves), then PREHEAT.** ON clears the alarms and
+zeroes the integrator, so the preheat rows fire again for each batch. If Artisan
+is already ON, PREHEAT skips ON and clears neither: press OFF first. If START
+stops to ask something (an unsaved profile), answer it, since READY counts its
+two minutes only while recording.
 
-**Why.** The −1.4 to −1.9 at 3:00 is the integrator lagging the inlet's
-steepest climb (§ Roasts 72-73). Over 120-240 s the extra 3 s of lookahead
-supplies the target error the integral would otherwise build on BT.
+**No READY, no dump.** autoCHARGE stays off from PREHEAT until READY, so a
+falling BT in the preheat cannot mark CHARGE (roast 74). If you must charge
+without READY, press Artisan's own CHARGE button as the beans go in; it runs
+the same CHARGE action. Rows 14-15 assume a background that charges at about
+130 (v16: 130.2). A background at another charge temperature needs them moved.
 
-**Prediction** (`tools/analysis/roast74_lookahead.py`: the simulated change
-added to 73's measured `e`):
+**Why it is built this way** (Artisan v5.0.0 source):
 
-| t (s) | 100 | 120 | 140 | 160 | 180 | 200 | 240 | 280 |
+- `PIDon` does nothing until ON has finished (`pid_control.pidOn` returns
+  unless `flagon`). ON resets Artisan, clearing the alarms and leaving the PID
+  inactive (`canvas.reset`). Hence the 6 s wait.
+- autoCHARGE runs only while recording. It needs BT falling faster than 0.34
+  degC per 0.5 s sample on two samples running (`btbreak_params`, `checkTop`).
+  A settling PID never does that; an inlet collapse like roast 74's does.
+- An "If Alarm" row counts its offset from its guard's firing only while
+  recording. That is why PREHEAT starts recording rather than leaving START
+  for later.
+- Time and temperature conditions are OR'd. That is why row 5 (`ARM bak`,
+  ON+960 s *or* BT < 131) is now **off**: it re-armed autoCHARGE whenever BT
+  fell under 131.
+- A Multiple Event runs its buttons in order in one background thread, and
+  accepts `sleep(n)` between them. Each hidden button holds one Artisan
+  command; no `.aset` here has yet carried a `;`-chained command string.
+
+**The button bar is PREHEAT and HEAT OFF.** The fan, PID, ARM and old CHARGE
+buttons are hidden, not removed: alarms and Multiple Events still press them.
+The Air and T_inlet sliders stay for manual control.
+
+**Roast 75 (option B1): lookahead 6 from PID-on, no step.** Row 4 (button 21,
+`LA 6`) now fires at **CHARGE+15 s**, the same sample as row 6's PID on. Row 9
+(the ΔBT trigger) is **off**. Row 3 (`LA 0` at CHARGE+1) stays: the stray PID
+sample at 2.5 s must see lookahead 0, or it aims 6 s into the dip and writes the
+100 floor. Rows 12/13 (lookahead 9 over 120-240 s, roast 74's change) stay, by
+the operator's choice. They supply the target error the integrator lacks on the
+inlet's steepest climb (§ Roasts 72-73). Their sizing is from the roast 74 plan:
+starting at 90 s makes 120 s worse (+2.5); 9 s at Ki 0.056 does not overshoot,
+while 10 s gives +0.25 at 180 s and 12 s +2.7 at 140 s.
+
+**On `C1078`, 300 g, +10, v16 it scores against 72/73.** On another coffee it
+needs its own background, and then only the SV trace scores.
+
+**Prediction.** Two parts: a controller replay on 73's BT, then the
+closed-loop change on 73's fitted plant added to 73's measured `e`
+(`tools/analysis/roast74_lookahead.py`'s machinery).
+
+- **SV:** 73 held 135-146 over 18-38 s, then stepped +19 at 38 s. B1 opens at
+  about 112-118 (18-20 s) and climbs smoothly to 165 by 40 s. The largest
+  single step is 4.6 degC.
+- **`e`, degC:**
+
+| t (s) | 30 | 45 | 60 | 75 | 100 | 120 | 180 | 240 |
 |---|---|---|---|---|---|---|---|---|
-| 73 measured | +1.80 | +0.76 | −0.51 | −1.15 | −1.35 | −0.78 | −0.51 | ≈0 |
-| **74 predicted** | +1.80 | +0.76 | +0.52 | +0.44 | **−0.14** | +0.27 | +0.39 | −0.25 |
+| 73 measured | −1.22 | −2.97 | −1.79 | +0.33 | +1.80 | +0.76 | −1.35 | −0.51 |
+| **75 predicted** | −2.72 | −1.87 | −0.31 | +0.54 | +1.90 | +0.83 | −0.12 | +0.39 |
 
-The rms over 60-320 s goes 0.92 → 0.74. The SV steps are about +9 degC at 120 s
-and −3 degC at 240 s. **Scored as:** `e180` above −0.7 means the ramp-lag reading
-holds, and −1.2 or below means it does not. The +1.8 at 100 s is the
-lookahead swing's tail and should not move, because nothing changes before
-120 s. If it moves, the first minute differed and the roast is unscored.
-Starting at 90 s instead would have made 120 s worse (+2.5), and 9 s at Ki
-0.056 is the size that does not overshoot (10 s gives +0.25 at 180, 12 s +2.7
-at 140).
+**Scored as:**
 
-**Before the roast:** reload the `.aset`. Check that alarm rows 12 and 13 read
-CHARGE+120 → button 29 and CHARGE+240 → button 21, and that button 29 is
-`pidLookahead(9)`. Enter the weight out afterwards; 73's is still missing.
+- **Mechanics:** SV must stay off the 100 floor at 15-25 s (predicted minimum
+  about 104-112). If it sits on the floor, back-calculation stores it in the
+  integral, roast 70's symptom, and the roast does not score.
+- **First minute:** `e30` lower and `e45`/`e60` higher than 73. This is the
+  model's least reliable window (it missed 73's `e45` by 3 degC), so this is the
+  test of it.
+- **From 90 s:** `e100` within ±0.5 of +1.8 means B1 left the late roast alone.
+  The 120-240 s window then scores lookahead 9 cleanly, which roast 74 could
+  not. The +1.8 itself is not the step's: every first-minute variant keeps it.
+
+**After B1, a lower-fan roast (operator, 2026-12-13).** The sustain fan is
+button 26 `Fan 60` (value 7.0 = fan 60), pressed by rows 10 (CHARGE+10) and 7
+(CHARGE+120). A lower level is a new hidden button (fan 58 = value 6.8) with
+rows 7 and 10 pointed at it. Preheat and charge stay at 64. Practical floor
+58-59; the interlock clips below 55.
 
 For any closed-loop roast:
 
@@ -91,51 +149,37 @@ For any closed-loop roast:
   length.** Artisan's own auto-DROP cannot fire before 7:00 (state-plan.md §
   Auto-DROP detection). `IN-SV` is the second channel of the virtual device
   (`Y3-Y7`, Inlet minus SV, LCD visible). It reads **+17 to +27 at the dump**
-  and never more than **+2.1** between DRY END and 5 s before it (66-73). On
-  73 the mark landed 0.5 s after the spike began, and heat was at 0 one second
-  later. The DROP action only runs when no DROP is marked, so the DeltaBT row
-  and a manual press are harmless backups.
+  and never more than **+2.1** between DRY END and 5 s before it (66-74). On
+  73 and 74 the mark landed 0.3-0.5 s after the spike began. The DROP action
+  only runs when no DROP is marked, so the DeltaBT row and a manual press are
+  harmless backups.
 - The backgrounds' coffee metadata is the template's (`C1043`); set the roast's
   own in Artisan, **including the weight out**: roast 73 has none.
 
-**The `.aset` no longer carries a batch counter** (it reset Artisan's to 47 after a
-factory reset, and roast 73 autosaved over roast 47's log). Set the counter in
-Config → Batch…; it holds the *last* batch, and DROP increments it.
-
 **Every roast: confirm the CHARGE action is loaded.** In Config → Events →
 Buttons, the CHARGE button's action must read Multiple Event `4,19,28`, and
-button 28 `INLET 140` must exist (value 15.0). **Roasts 70 and 71 logged no
-`INLET 140` event** (it would read `T_inlet` 140, value 15.0); see § Roasts
-70-71. **The file itself was wrong until 2026-12-13**: it stored the CHARGE
-action as type `3`, which in the CHARGE/DROP action list is **Modbus
-Command**. Multiple Event is `20` there, as DROP's action already had it
-(`events.py` `buttonActionTypes`, v4.2.0 and v5.0.0). The `3` came from the
-custom event buttons' own list (`extraeventsactions`), where 3 *is* Multiple
-Event. Fixed. Reload the file and check that the CHARGE row reads Multiple Event.
+button 28 `INLET 140` must exist (value 15.0). Until 2026-12-13 the file
+stored it as type `3`, which in the CHARGE/DROP action list is **Modbus
+Command**, so roasts 70 and 71 ran no CHARGE action. Multiple Event is `20`
+there (`events.py` `buttonActionTypes`); in the custom buttons' own list
+(`extraeventsactions`) 3 *is* Multiple Event, which is where the `3` came from.
 
-1. **ON, PID on, fan at `Fan FULL` (64).** Preheat under PID control until BT has sat at
-   the background's charge temperature (about 130) for **2 minutes**.
-   **Do not switch the PID on, or move the inlet, in the last two minutes.**
-   `autoCharge=true` is armed for the whole preheat, and any quick BT fall
-   marks CHARGE. Roast 74: BT at 136.5 with the PID off, then PID on 2.5 s
-   before the dump. The loop aims at the background's CHARGE BT (130), so it
-   floored the inlet at 100, the empty-chamber probe fell 1 degC in 2 s, and
-   CHARGE was marked about 9 s before the beans.
-2. **Dump the beans.** No button and no alarm to tick.
-
-Everything else is in the file and fires from the CHARGE mark that autoCHARGE
-makes (`autoCharge=true`; `markCharge` runs the CHARGE action whether the mark
-is automatic or pressed, canvas.py v5.0.0 ~14311):
+Everything after READY fires from the CHARGE mark that autoCHARGE makes
+(`markCharge` runs the CHARGE action whether the mark is automatic or pressed,
+canvas.py v5.0.0 ~14311):
 
 | when | what | how |
 |---|---|---|
-| CHARGE mark (about 2 s after the drop) | fan 64, **PID OFF**, **inlet 140** | CHARGE action = Multiple Event `4,19,28` (button 28 `INLET 140` is new) |
+| PREHEAT pressed | ON, autoCHARGE off, lookahead 0, START, fan 64, PID on | button 33 = Multiple Event `30,sleep(6),32,20,31,sleep(2),4,18` |
+| BT > 128, then < 132 | popup "READY in 2 min" | rows 14 → 15 |
+| 2 min later | autoCHARGE on, beep, popup "READY - dump the beans" | rows 16, 17 (If Alarm on row 15) |
+| CHARGE mark (about 2 s after the drop) | fan 64, **PID OFF**, **inlet 140** | CHARGE action = Multiple Event `4,19,28` |
+| CHARGE + 1 s | lookahead 0 | row 3 |
 | CHARGE + 10 s | fan 60 | row 10 |
-| CHARGE + 15 s | PID on | row 6 |
-| first ΔBT > +5 after PID on | lookahead 6 | row 9; row 4 at 45 s is the backstop |
-| CHARGE + 2:00 | fan 60 (a no-op) | row 7 |
-| CHARGE + 2:00 | **lookahead 9** (from roast 74) | row 12 → button 29 `LA 9` |
-| CHARGE + 4:00 | lookahead back to 6 | row 13 → button 21 |
+| CHARGE + 15 s | PID on, **lookahead 6** (roast 75) | rows 6 and 4 |
+| CHARGE + 2:00 | fan 60 (a no-op), **lookahead 9** | rows 7, 12 |
+| CHARGE + 4:00 | lookahead back to 6 | row 13 |
+| DRY END on | DROP from the inlet spike, or ΔBT < −25 | rows 11, 2 |
 
 **Why this exists: roast 69.** Its loop stayed on through the dip, the target
 fell under BT at the CHARGE mark (2.5 s), and the back-calculated integral
@@ -157,7 +201,8 @@ between batches are off the table. One standard schedule, every roast.
 ## Roast 74: a false CHARGE, and the lookahead change still separates
 
 300 g `C1078` at +10 on v16, with rows 12/13 (lookahead 9 over 120-240 s on the
-CHARGE clock). **The charge:** the PID was switched on at −2.5 s from an inlet
+CHARGE clock). The plan predicted `e180` −0.14 against 73's −1.35, scored
+above −0.7 as the ramp-lag reading holding. **The charge:** the PID was switched on at −2.5 s from an inlet
 of 150 / BT 136.5. SV went to the 100 floor, and autoCHARGE marked the falling
 probe. The CHARGE action then held SV at 106: `INLET 140` at 1.5 s, then the
 stray PID sample at 2.5 s, the same sample as on 72/73. The beans went in at
@@ -760,29 +805,33 @@ whole table too, but the `alarmsets` slots in these files are empty.
 **Before every roast, open Alarms and check every row against this table.** The
 time column is `mm:ss`, so 120 s reads `02:00`, not `:20`.
 
-**Roast 57 was clean by this test** — the file said row 8 off and the log shows
-no SV step at 105 s. **For the next roast the eighth row must still read `off`**
-(load `preheat.aset`, not `floor100.aset`) **and row 7 must read `off` too** —
-that is the whole change, and the fan stays at 64 for the roast. See § 2 and
-state-plan.md § TEST PLAN § B1.
+The table as of roast 75 (`airRoaster_cascadePID_preheat.aset`):
 
-| # | On | From | Time | Source | Cond | Value | Action | Button |
+| # | On | From | Time | Source | Cond | Value | Action | Button / text |
 |---|---|---|---|---|---|---|---|---|
 | 1 | off | CHARGE | 00:01 | | > | 0 | Playback ON | |
 | 2 | ON | DRY END | 00:00 | ΔBT | < | −25 | DROP | |
 | 3 | ON | CHARGE | 00:01 | | > | 0 | Event Button | 20 = `LA 0` |
-| 4 | ON | CHARGE | 00:45 | | > | 0 | Event Button | 21 = `LA 6` |
-| 5 | ON | ON | 16:00 | BT | < | 131 | Event Button | 23 = `ARM bak` |
+| **4** | ON | CHARGE | **00:15** (roast 75; was 00:45) | | > | 0 | Event Button | 21 = `LA 6` |
+| **5** | **off** (roast 75) | ON | 16:00 | BT | < | 131 | Event Button | 23 = `ARM bak` |
 | 6 | ON | CHARGE | 00:15 | | > | 0 | Event Button | 25 = `PID on` |
-| **7** | **ON** (ends arm B's fan hold) | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
-| **8** | **off** (ON in `floor100.aset`) | CHARGE | **01:45** | | > | 0 | Event Button | **27 = `LA 12`** |
-| **9** | ON, **If Alarm 6** | CHARGE | 00:00 | **ΔBT** | > | **5** | Event Button | **21 = `LA 6`** |
-| **10** | **ON for A, off for B** | CHARGE | **00:10** | | > | 0 | Event Button | **26 = `Fan 60`** |
-| **11** | **ON** (new 2026-12-13) | DRY END | 00:00 | **`IN-SV`** | > | **10** | DROP | |
+| 7 | ON | CHARGE | 02:00 | | > | 0 | Event Button | 26 = `Fan 60` |
+| 8 | off | CHARGE | 01:45 | | > | 0 | Event Button | 27 = `LA 12` |
+| **9** | **off** (roast 75), If Alarm 6 | CHARGE | 00:00 | ΔBT | > | 5 | Event Button | 21 = `LA 6` |
+| 10 | ON | CHARGE | 00:10 | | > | 0 | Event Button | 26 = `Fan 60` |
+| 11 | ON | DRY END | 00:00 | `IN-SV` | > | 10 | DROP | |
+| 12 | ON | CHARGE | 02:00 | | > | 0 | Event Button | 29 = `LA 9` |
+| 13 | ON | CHARGE | 04:00 | | > | 0 | Event Button | 21 = `LA 6` |
+| **14** | ON | ON | 00:00 | BT | > | 128 | (none) | |
+| **15** | ON, If Alarm 14 | ON | 00:00 | BT | < | 132 | Pop Up | "Preheat at temperature - READY in 2 min" |
+| **16** | ON | If Alarm 15 | 02:00 | (none) | | | Event Button | 23 = `ARM bak` (`autoCHARGE(1)`) |
+| **17** | ON, beep | If Alarm 15 | 02:00 | (none) | | | Pop Up | "READY - dump the beans" |
 
-**Row 9 moves the lookahead switch to the turning point, as the first ΔBT
-above +5 degC/min after `PID on`; row 4 stays as the backstop** (a second
-`pidLookahead(6)` changes nothing).
+Rows 14-17 are the preheat (§ How to roast). "If Alarm *n*" in the On column
+is the guard (`alarmguard`, 0-based in the file).
+
+**Row 9 (off from roast 75) moved the lookahead switch to the turning point,
+as the first ΔBT above +5 degC/min after `PID on`, with row 4 as the backstop.**
 
 **It is not "From TP", because Artisan never marks a TP below 50 degC.** The
 auto-mark keeps a detected TP only if `50 < BT[tp] < 150` ("only mark TP if not

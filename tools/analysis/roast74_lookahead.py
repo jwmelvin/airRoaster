@@ -33,6 +33,14 @@ beans. Its first two minutes are unlike 72/73 (BT +8.6 above the curve at
 itself (60-330 s), start the loop from 74's measured state at 100 s, and run
 it with and without the LA 9 rows. With them it gives e180 +0.53 (measured
 +0.05); without them, -1.33, which is 72/73's deficit.
+
+Roast 75 (option B1, planned 2026-12-13): lookahead 6 from PID-on at 15.5 s,
+no step, LA 9 rows kept. On 73's BT the controller opens at SV ~104-118 over
+16-20 s (off the 100 floor) and climbs to 165 by 40 s, largest step 4.6 degC.
+Closed loop on 73's plant, the change added to 73's measured e: e30 -2.7,
+e45 -1.9, e60 -0.3, e100 +1.9, e180 -0.1.
+
+    .venv/bin/python tools/analysis/roast74_lookahead.py 75     # roast 75 plan
 """
 
 from __future__ import annotations
@@ -241,8 +249,50 @@ def counterfactual_74(T0=100.0):
           + " ".join(f"{v}:{p.bt_at(v) - bg.smoothed_bt_at(v):+.2f}" for v in pts))
 
 
+def plan_75():
+    """B1: lookahead 6 from PID-on instead of the row 9 step, LA 9 rows kept."""
+    p = load_profile(ALOG % 73)
+    b = load_profile(p.raw["backgroundpath"])
+    bg = Background(b.t, b.bt, b.marks["DROP"], curvefilter=3)
+    tsw = switch_time(p)
+    i0 = 16.0
+    cases = {"73 as run": [(0, 0.0), (tsw, 6.0)],
+             "74 config": [(0, 0.0), (tsw, 6.0), (120, 9.0), (240, 6.0)],
+             "75 = B1 + LA 9": [(0, 0.0), (PID_ON, 6.0), (120, 9.0), (240, 6.0)]}
+
+    ts, svm = channel(p, "SV")
+    t = np.arange(PID_ON, 90, 0.5)
+    sv0 = float(np.interp(PID_ON + 0.5, ts, svm))
+    pts = (16, 18, 20, 24, 28, 32, 36, 38, 40, 44, 50, 60, 75, 89.5)
+    print("1. controller replay on 73's BT: commanded SV (degC)")
+    print(f"   {'t':16s}" + "".join(f"{x:>7.1f}" for x in pts))
+    print(f"   {'73 measured':16s}" + "".join(f"{np.interp(x, ts, svm):7.1f}" for x in pts))
+    for name, sch in cases.items():
+        o = replay_pid(bg, t, p.bt_at(t), cfg_for(sch), iterm0=i0, sv0=sv0)
+        print(f"   {name[:16]:16s}" + "".join(f"{np.interp(x, t, o['sv']):7.1f}" for x in pts)
+              + f"   min {np.nanmin(o['sv']):.1f}")
+
+    fit, slow = fit_plant(p)
+    t0, e0, _ = run(bg, fit, slow, p, cases["73 as run"], i0)
+    tt = np.arange(20, 321, 1.0)
+    meas = p.bt_at(tt) - np.array([bg.smoothed_bt_at(x) for x in tt])
+    pts = (30, 45, 60, 75, 90, 100, 120, 140, 160, 180, 200, 240, 280)
+    print("\n2. closed loop on 73's plant, the change added to 73's measured e (degC)")
+    print(f"   {'t':16s}" + "".join(f"{x:>7d}" for x in pts) + "   rms60-320  max SV step")
+    print(f"   {'73 measured':16s}" + "".join(f"{np.interp(x, tt, meas):+7.2f}" for x in pts)
+          + f"   {np.sqrt(np.mean(meas[tt >= 60] ** 2)):.2f}")
+    for name, sch in list(cases.items())[1:]:
+        t1, e1, o1 = run(bg, fit, slow, p, sch, i0)
+        pred = meas + np.interp(tt, t1, e1 - e0)
+        step = float(np.nanmax(np.diff(o1["sv"][t1 > 20])))
+        print(f"   {name[:16]:16s}" + "".join(f"{np.interp(x, tt, pred):+7.2f}" for x in pts)
+              + f"   {np.sqrt(np.mean(pred[tt >= 60] ** 2)):.2f}       {step:.1f}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["74"]:
         counterfactual_74()
+    elif sys.argv[1:] == ["75"]:
+        plan_75()
     else:
         main()
