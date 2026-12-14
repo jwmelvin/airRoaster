@@ -14,7 +14,8 @@
 >   degC from 90 s to the dump. The crack repeated (**195.1-195.5 at
 >   5:53-5:55**), and 73 followed v16's gentler development within 1 degC.
 >   Alarm row 11 marked DROP 0.5 s after the inlet spike, with heat at 0 one
->   second later. **Roast 74 is not yet chosen** (§ Roasts 72-73 below).
+>   second later. **Roast 74 is next:** v16 again, plus lookahead 9 over
+>   120-240 s, aimed at the −2 at 3:00 (§ How to roast).
 > - **Roasts 70-71** (`C1049`, 303 g ×2, one background): both first minutes
 >   unscored (71 kicked like 69; 70 sat at the 100 floor to 75 s). Late roast
 >   repeats: FCs 201.3-201.5 at 6:18-6:19, +6.4-6.6 in 50-55 s of development
@@ -39,7 +40,39 @@
 
 Load `artisan/airRoaster_cascadePID_preheat.aset` and the background. Then:
 
-**Roast 74: not chosen yet** (§ Roasts 72-73 below has the options' basis).
+**Roast 74:** 300 g of `C1078` at +10 on **`profile_300g_p10C_C1078_v16.alog`
+unchanged** (73's file). One control change: **lookahead 9 from CHARGE+120 s,
+back to 6 at CHARGE+240 s**. The change is alarm rows 12 and 13 in
+`airRoaster_cascadePID_preheat.aset`, which press the new hidden button 29 `LA 9`
+(`pidLookahead(9)`) and the existing button 21 `LA 6`. Everything before 120 s
+is roast 73's configuration, so 72/73 (identical within 0.4 degC) are the
+baseline.
+
+**Why.** The −1.4 to −1.9 at 3:00 is the integrator lagging the inlet's
+steepest climb (§ Roasts 72-73). Over 120-240 s the extra 3 s of lookahead
+supplies the target error the integral would otherwise build on BT.
+
+**Prediction** (`tools/analysis/roast74_lookahead.py`: the simulated change
+added to 73's measured `e`):
+
+| t (s) | 100 | 120 | 140 | 160 | 180 | 200 | 240 | 280 |
+|---|---|---|---|---|---|---|---|---|
+| 73 measured | +1.80 | +0.76 | −0.51 | −1.15 | −1.35 | −0.78 | −0.51 | ≈0 |
+| **74 predicted** | +1.80 | +0.76 | +0.52 | +0.44 | **−0.14** | +0.27 | +0.39 | −0.25 |
+
+The rms over 60-320 s goes 0.92 → 0.74. The SV steps are about +9 degC at 120 s
+and −3 degC at 240 s. **Scored as:** `e180` above −0.7 means the ramp-lag reading
+holds, and −1.2 or below means it does not. The +1.8 at 100 s is the
+lookahead swing's tail and should not move, because nothing changes before
+120 s. If it moves, the first minute differed and the roast is unscored.
+Starting at 90 s instead would have made 120 s worse (+2.5), and 9 s at Ki
+0.056 is the size that does not overshoot (10 s gives +0.25 at 180, 12 s +2.7
+at 140).
+
+**Before the roast:** reload the `.aset`. Check that alarm rows 12 and 13 read
+CHARGE+120 → button 29 and CHARGE+240 → button 21, and that button 29 is
+`pidLookahead(9)`. Enter the weight out afterwards; 73's is still missing.
+
 For any closed-loop roast:
 
 - **Drop by the clock after the crack you hear, or by temperature.** A file
@@ -85,6 +118,8 @@ is automatic or pressed, canvas.py v5.0.0 ~14311):
 | CHARGE + 15 s | PID on | row 6 |
 | first ΔBT > +5 after PID on | lookahead 6 | row 9; row 4 at 45 s is the backstop |
 | CHARGE + 2:00 | fan 60 (a no-op) | row 7 |
+| CHARGE + 2:00 | **lookahead 9** (from roast 74) | row 12 → button 29 `LA 9` |
+| CHARGE + 4:00 | lookahead back to 6 | row 13 → button 21 |
 
 **Why this exists: roast 69.** Its loop stayed on through the dip, the target
 fell under BT at the CHARGE mark (2.5 s), and the back-calculated integral
