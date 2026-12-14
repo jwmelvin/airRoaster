@@ -1576,9 +1576,12 @@ is not among them (alarms.py:898) — so the route is alarm -> **Event Button** 
 command, the pattern `gen_pid_alarm_asets.py` already uses for the timed levers.
 **`artisan/airRoaster_cascadePID_chargetemp.aset`** is that file: `lookahead`
 unchanged, plus `autoCharge=false`, a visible `ARM CHG` button carrying
-`autoCHARGE(1)`, and a backstop alarm (ON+960 s **and** BT < 131) pressing a
-hidden twin. The temperature gate is what makes the backstop safe — BT crosses
-131 about three time constants into the settle, drifting at ~0.02 degC/s.
+`autoCHARGE(1)`, and a backstop alarm (ON+960 s, BT < 131) pressing a
+hidden twin. **The backstop is not gated:** Artisan ORs an alarm's time and
+temperature conditions (canvas.py v5.0.0 ~5040-5112), so it fires as soon as BT
+is under 131, which from a cold start is at ON. The preheat `.aset`'s copy (row
+5) is off from roast 75; there, autoCHARGE is armed by the READY alarm instead
+(state-current.md § How to roast).
 
 **Trap:** `autoChargeFlag` is persisted as `autoCharge=` in the `.aset`, so a
 *Save Settings while disarmed* bakes `autoCharge=false` into the file and the
@@ -1661,6 +1664,9 @@ open and LOW when the lever closes it to GND. Specifics for this board:
    OFF -> ON between roasts rather than reusing a session (state-history-cascade.md §
    Roast 41). Preheating under the PID hands the roast an integrator already at
    the empty-roaster operating point (state-history-cascade.md § PID-driven preheat).
+   From roast 75 the PREHEAT button does this (ON, START, fan 64, PID on;
+   state-current.md § How to roast). Press OFF first, or ON is skipped and
+   Iterm is not cleared.
 1. **Bench, heater cold.** Load `airRoaster_cascadePID.aset`. PID on -> confirm
    `INLET` traffic on the dashboard, that the commanded value floors at 140 and
    never reaches 0, that it carries a fraction, and that firmware `mode` reads
