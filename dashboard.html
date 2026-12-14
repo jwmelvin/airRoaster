@@ -122,7 +122,7 @@
   <span id="authBadge" class="auth-badge" title="command-auth session state">auth –</span>
   <span style="flex:1"></span>
   <button class="danger" onclick="send('OT1 0')" title="heat to zero">HEAT 0</button>
-  <button onclick="send('INLET OFF')">INLET OFF</button>
+  <button onclick="send('INLET OFF')" title="INLET OFF: leave closed-loop and HOLD heat at its current level. Not heat off; use HEAT 0 or the setpoint OFF for that">INLET HOLD</button>
   <button onclick="send('TUNE ABORT')">TUNE ABORT</button>
 </div>
 
@@ -196,7 +196,8 @@
       <h3>Setpoint</h3>
       base °C <input class="num" id="svIn">
       <button class="primary" onclick="sendWith('INLET','svIn')">INLET</button>
-      <button onclick="send('INLET OFF')">OFF</button><br>
+      <button class="danger" onclick="send('INLET 0')" title="INLET 0: leave closed-loop and set heat to 0">OFF</button>
+      <button onclick="send('INLET OFF')" title="INLET OFF: leave closed-loop and hold heat at its current level (bumpless hand-off to manual)">hold</button><br>
       trim °C <input class="num" id="svTrim">
       <button onclick="sendWith('INLET TRIM','svTrim')">TRIM</button>
       <button onclick="send('INLET TRIM 0')">0</button>

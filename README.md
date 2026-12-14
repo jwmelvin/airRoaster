@@ -141,7 +141,9 @@ section, so anything the dashboard does can also be typed by hand.
 
 - **Connection bar** — device IP and auth key (remembered in the browser),
   connect/disconnect with optional auto-reconnect, link indicator, and
-  always-visible safety actions: `HEAT 0`, `INLET OFF`, `TUNE ABORT`.
+  always-visible safety actions: `HEAT 0`, `INLET HOLD` (sends `INLET OFF`, which
+  holds heat at its current level), `TUNE ABORT`. The Setpoint panel's **OFF** sends
+  `INLET 0` (heat to 0); its **hold** sends `INLET OFF`.
 - **Status** — mode badge (manual / inlet / tune), heat bar showing the
   applied level against the requested level (so an interlock cap is visible at
   a glance), fan bar, interlock state, and cooldown-guard state (whether the
